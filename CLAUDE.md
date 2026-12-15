@@ -6,9 +6,9 @@ This file is the canonical repository instruction set shared across Claude Code 
 
 ## Layout
 
-- `src/brutus/`: the package. `core/` holds the stellar models (`EEPTracks`, `StarGrid`, `Isochrone`, `StellarPop`) and SED generation (the neural-network `FastNNPredictor` and the spectral `SpectralPredictor`), `analysis/` the fitting (`BruteForce`, cluster and line-of-sight fitting, photometric offsets), `priors/` the IMF, Galactic and extinction priors, `dust/` the 3D dust maps, `data/` downloading (Pooch, Harvard Dataverse, Zenodo) and loading, `plotting/` the figures, and `utils/` math, photometry and sampling.
+- `src/brutus/`: the package. `core/` holds the stellar models (`EEPTracks`, `StarGrid`, `Isochrone`, `StellarPop`) and SED generation (the neural-network `FastNNPredictor` and, in development, the spectral `SpectralPredictor`), `analysis/` the fitting (`BruteForce`, cluster and line-of-sight fitting, photometric offsets), `priors/` the IMF, Galactic and extinction priors, `dust/` the 3D dust maps, `data/` downloading (Pooch, Harvard Dataverse) and loading, `plotting/` the figures, and `utils/` math, photometry and sampling.
 - `tests/`: the test suite, one directory per subpackage.
-- `tutorials/`: Jupyter notebooks numbered 00 to 11. They need downloaded model data. The docs build copies them into `docs/source/tutorials/`.
+- `tutorials/`: Jupyter notebooks numbered 00 to 13. They need downloaded model data. The docs build copies them into `docs/source/tutorials/`.
 - `docs/source/`: the documentation site (Sphinx with the Furo theme, Markdown pages through MyST). `_static/brutus.css` holds the brutus style; the theme colours are in `conf.py`. Read the Docs builds it at https://brutus.readthedocs.io, the address that `README.md` and `pyproject.toml` give; the docs workflow also deploys it to GitHub Pages from `main`.
 - `bench/`: manual benchmark and verification tools for the `BruteForce` hot path, described in `bench/README.md`. Not packaged, not run in CI.
 - `.github/scripts/fetch_test_data.py`: downloads the data the CI tests use. `.github/scripts/make_bv24_tables.py` rebuilds the Binney & Vasiliev (2024) potential tables in `src/brutus/priors/bv24_tables.npz`; it needs AGAMA, a development tool only.

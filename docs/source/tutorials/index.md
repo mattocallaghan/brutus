@@ -22,6 +22,8 @@ tutorial_00_data_setup
 | {doc}`tutorial_02_populations` | build isochrones and synthetic star clusters |
 | {doc}`tutorial_03_grids_performance` | generate, load and inspect model grids and their reddening coefficients |
 | {doc}`tutorial_04_galactic_priors` | draw the Galactic prior in density, labels and velocities, and see its effect on fits |
+| {doc}`tutorial_12_spectral_seds` | predict SEDs from emulated stellar spectra in any filter (in development) |
+| {doc}`tutorial_13_mist_vs_parsec` | compare the MIST and PARSEC stellar models, with and without the empirical corrections |
 
 ```{toctree}
 :hidden:
@@ -30,6 +32,8 @@ tutorial_01_individual_stars
 tutorial_02_populations
 tutorial_03_grids_performance
 tutorial_04_galactic_priors
+tutorial_12_spectral_seds
+tutorial_13_mist_vs_parsec
 ```
 
 ## Fitting

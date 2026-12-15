@@ -37,6 +37,40 @@ DATA_REQUIREMENTS = {
         ["Orion_l209.1_b-19.9.h5", "grid_mist_v9.h5"],
     ),
     11: (["Orion_l209.1_b-19.9_mist.h5"], ["Orion_l209.1_b-19.9.h5"]),
+    12: (
+        [
+            "nn_c3k.h5",
+            "MIST_1.2_EEPtrk.h5",
+            "MIST_1.2_iso_vvcrit0.0.h5",
+            "open_stitch_r2000.h5",
+            "nn_bosz2024.h5",
+            "filters_v1.h5",
+            "PARSEC_2.0_EEPtrk_rot0.00.h5",
+        ],
+        [
+            "cal_parsec_v2.0_open_stitch_r2000.h5",
+            "corrections_parsec_v2.0_open_stitch_r2000.h5",
+            "bosz2024_r2000.h5",
+            "tlusty_ob_r2000.h5",
+            "phoenix_newera_r2000.h5",
+            "nn_phoenix_newera.h5",
+            "nn_open_stitch.h5",
+        ],
+    ),
+    13: (
+        [
+            "nn_c3k.h5",
+            "MIST_1.2_EEPtrk.h5",
+            "MIST_1.2_iso_vvcrit0.0.h5",
+            "PARSEC_2.0_EEPtrk_rot0.00.h5",
+        ],
+        [
+            "MIST_2.5_iso_vvcrit0.0.h5",
+            "PARSEC_2.0_iso_rot0.00.h5",
+            "PARSEC_2.0_iso_rot0.60.h5",
+            "nn_bosz2024.h5",
+        ],
+    ),
 }
 
 #: Data files that a tutorial writes rather than a fetch_* function
@@ -150,7 +184,7 @@ def get_plot_dir(tutorial_num):
     Parameters
     ----------
     tutorial_num : int
-        Tutorial number (0-11).
+        Tutorial number (0-13).
 
     Returns
     -------
@@ -171,7 +205,7 @@ def save_figure(fig, tutorial_num, fig_name, tight=True, verbose=False, **kwargs
     fig : matplotlib.figure.Figure
         Figure to save.
     tutorial_num : int
-        Tutorial number (0-11).
+        Tutorial number (0-13).
     fig_name : str
         Base name for the figure file (without extension).
     tight : bool, optional
@@ -413,7 +447,7 @@ def check_data_requirements(tutorial_num, verbose=True):
     Parameters
     ----------
     tutorial_num : int
-        Tutorial number (0-11).
+        Tutorial number (0-13).
     verbose : bool, optional
         Whether to print detailed status. Default is True.
 
@@ -496,7 +530,7 @@ def setup_tutorial(tutorial_num, title=None, verbose=False):
     Parameters
     ----------
     tutorial_num : int
-        Tutorial number (0-11).
+        Tutorial number (0-13).
     title : str, optional
         Tutorial title for the header. If None, uses a generic title.
     verbose : bool, optional
