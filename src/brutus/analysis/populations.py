@@ -125,6 +125,7 @@ def generate_isochrone_population_grid(
     mini_bound=0.08,
     eep_binary_max=480.0,
     corr_params=None,
+    afe=0.0,
 ):
     r"""
     Generate isochrone population grid over (mass, SMF) parameter space.
@@ -146,6 +147,8 @@ def generate_isochrone_population_grid(
         Maximum EEP for binary modeling. Default 480.0
     corr_params : array-like, optional
         Empirical correction parameters [dtdm, drdm, msto_smooth, feh_scale]
+    afe : float, optional
+        Alpha enhancement [alpha/Fe] in dex. Default is 0.0 (scaled-solar).
 
     Returns
     -------
@@ -237,6 +240,7 @@ def generate_isochrone_population_grid(
         slice_results = stellarpop.get_seds_smf_grid(
             smf_grid,
             feh=feh,
+            afe=afe,
             loga=loga,
             av=av,
             rv=rv,
@@ -247,6 +251,7 @@ def generate_isochrone_population_grid(
             corr_params=corr_params,
         )
     else:
+        afe_kw = {"afe": afe} if afe != 0.0 else {}
         slice_results = [
             stellarpop.get_seds(
                 feh=feh,
@@ -259,6 +264,7 @@ def generate_isochrone_population_grid(
                 mini_bound=mini_bound,
                 eep_binary_max=eep_binary_max,
                 corr_params=corr_params,
+                **afe_kw,
             )
             for smf in smf_grid
         ]
@@ -813,6 +819,7 @@ def isochrone_population_loglike(
     corr_params=None,
     return_components=False,
     mask=None,
+    afe=0.0,
     **outlier_kwargs,
 ):
     r"""
@@ -863,6 +870,9 @@ def isochrone_population_loglike(
         Return intermediate results for debugging. Default False
     mask : array-like, shape (N_objects, N_filters), optional
         Data validity mask
+    afe : float, optional
+        Alpha enhancement [alpha/Fe] in dex forwarded to isochrone grid
+        generation. Default is 0.0 (scaled-solar).
     **outlier_kwargs : dict
         Additional arguments passed to outlier model
 
@@ -974,6 +984,7 @@ def isochrone_population_loglike(
             mini_bound=mini_bound,
             eep_binary_max=eep_binary_max,
             corr_params=corr_params,
+            afe=afe,
         )
     except _NoValidModelError as e:
         warnings.warn(f"Likelihood computation failed: {e}")

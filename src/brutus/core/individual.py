@@ -301,6 +301,11 @@ class EEPTracks:
 
         if mistfile is None:
             mistfile = _find_data_file(("MIST_1.2_EEPtrk.h5",), "fetch_tracks")
+        elif not Path(mistfile).is_file():
+            from ..data.download import _TRACKS
+
+            if str(mistfile) in _TRACKS:
+                mistfile = _find_data_file((_TRACKS[str(mistfile)],), "fetch_tracks")
         self.mistfile = Path(mistfile)
         if not self.mistfile.is_file():
             raise FileNotFoundError(
@@ -413,6 +418,16 @@ class EEPTracks:
 
         if verbose:
             sys.stderr.write("done!\n")
+
+    def __repr__(self):
+        feh = self.gridpoints["feh"]
+        afe = self.gridpoints["afe"]
+        return (
+            f"{type(self).__name__}(model_set={self.model_set!r}, "
+            f"file={self.mistfile.name!r}, "
+            f"feh=[{feh[0]:g}, {feh[-1]:g}], "
+            f"afe=[{afe[0]:g}, {afe[-1]:g}])"
+        )
 
     def _make_lib(self, misth5, verbose=True):
         """
@@ -905,6 +920,13 @@ class StarEvolTrack:
         if predictor is None:
             predictor = FastNNPredictor(filters=filters, nnfile=nnfile, verbose=verbose)
         self.predictor = predictor
+
+    def __repr__(self):
+        return (
+            f"{type(self).__name__}(model_set={self.tracks.model_set!r}, "
+            f"sed_model={getattr(self.predictor, 'sed_model', None)!r}, "
+            f"nfilt={len(self.filters)})"
+        )
 
     def get_seds(
         self,

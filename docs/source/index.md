@@ -137,7 +137,9 @@ tutorials/index
 :hidden:
 
 understanding_results
+choosing_models
 spectral_seds
+model_grids
 faq
 ```
 

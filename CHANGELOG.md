@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   H = 24, `g23`) are registered in `fetch_nns` across BOSZ 2024, MARCS/ATLAS9
   BOSZ splits, CK03, PHOENIX NewEra V3, TLUSTY O/B, `open_stitch` (default for
   `SpectralPredictor`), and C3K v1.3, with named loading in `FastNN`. (MOC)
+- **MIST v1.2 (`vvcrit0.4` tracks), MIST v2.5, and PARSEC v2.0 track and
+  isochrone grids, plus non-solar `[alpha/Fe]` cluster fitting.**
+  `fetch_tracks` and `fetch_isos` register MIST v1.2 (`vvcrit0.0`/`0.4`),
+  MIST v2.5 (`vvcrit0.0`/`0.4`, `[alpha/Fe]` from -0.2 to +0.6), and
+  PARSEC v2.0 (`rot0.00`..`rot0.99`, `0.10 Msun+`), with family aliases
+  (`"MIST"`, `"PARSEC"`) and named loading in `EEPTracks` and `Isochrone`.
+  `generate_isochrone_population_grid` and `isochrone_population_loglike`
+  accept an optional `afe=0.0` parameter for fitting alpha-enhanced clusters.
+  (MOC)
 
 ### Changed
 

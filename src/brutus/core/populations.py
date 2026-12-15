@@ -132,9 +132,15 @@ class Isochrone:
 
         if mistfile is None:
             mistfile = _find_data_file(("MIST_1.2_iso_vvcrit0.0.h5",), "fetch_isos")
-        if not Path(mistfile).is_file():
+        elif not Path(mistfile).is_file():
+            from ..data.download import _ISOS
+
+            if str(mistfile) in _ISOS:
+                mistfile = _find_data_file((_ISOS[str(mistfile)],), "fetch_isos")
+        self.mistfile = Path(mistfile)
+        if not self.mistfile.is_file():
             raise FileNotFoundError(
-                f"mistfile '{mistfile}' does not exist. Run "
+                f"mistfile '{self.mistfile}' does not exist. Run "
                 "brutus.data.fetch_isos() to download the MIST isochrones."
             )
 
@@ -152,13 +158,20 @@ class Isochrone:
             ]
         self.predictions = predictions
 
-        if verbose:
-            sys.stderr.write("Constructing MIST isochrones...\n")
-
         # Load isochrone data
         try:
-            with h5py.File(mistfile, "r") as f:
-                self.model_set = f.attrs.get("model_set", DEFAULT_MODEL_SET)
+            with h5py.File(self.mistfile, "r") as f:
+                raw_set = f.attrs.get("model_set", DEFAULT_MODEL_SET)
+                if isinstance(raw_set, bytes):
+                    raw_set = raw_set.decode()
+                self.model_set = (
+                    raw_set if isinstance(raw_set, str) else DEFAULT_MODEL_SET
+                )
+                if verbose:
+                    sys.stderr.write(
+                        f"Constructing {self.model_set} isochrones "
+                        f"({self.mistfile.name})...\n"
+                    )
                 self.feh_grid = f["feh"][:]
                 self.afe_grid = f["afe"][:]
                 self.loga_grid = f["loga"][:]
@@ -171,7 +184,7 @@ class Isochrone:
                 ]
         except (OSError, KeyError) as e:
             raise RuntimeError(
-                f"Failed to load isochrone data from {mistfile}: {e}"
+                f"Failed to load isochrone data from {self.mistfile}: {e}"
             ) from e
 
         # Validate the requested predictions against the file's labels and
@@ -204,6 +217,14 @@ class Isochrone:
 
         if verbose:
             sys.stderr.write("done!\n")
+
+    def __repr__(self):
+        return (
+            f"{type(self).__name__}(model_set={self.model_set!r}, "
+            f"file={self.mistfile.name!r}, "
+            f"feh=[{self.feh_u[0]:g}, {self.feh_u[-1]:g}], "
+            f"afe=[{self.afe_u[0]:g}, {self.afe_u[-1]:g}])"
+        )
 
     def _build_interpolator(self):
         """
@@ -502,6 +523,13 @@ class StellarPop:
         if predictor is None:
             predictor = FastNNPredictor(filters=filters, nnfile=nnfile, verbose=verbose)
         self.predictor = predictor
+
+    def __repr__(self):
+        return (
+            f"{type(self).__name__}(model_set={self.isochrone.model_set!r}, "
+            f"sed_model={getattr(self.predictor, 'sed_model', None)!r}, "
+            f"nfilt={len(self.filters)})"
+        )
 
     def _evaluate_seds(self, params, valid_mask, av, rv, dist):
         """

@@ -1125,3 +1125,60 @@ class TestPrimaryCaching:
         # 1 primary call, 1 call for the mini(EEP) inversion, and one
         # secondary call per 0 < smf < 1 slice (3 of 5).
         assert calls["n"] == 5
+
+
+class TestAlphaEnhancementPlumbing:
+    """Non-solar [alpha/Fe] must flow through cluster fitting to StellarPop."""
+
+    def test_afe_forwarded_through_cluster_loglike_and_grid(self):
+        seen = []
+
+        class AlphaPop(RecordingStellarPop):
+            def get_seds(self, *args, afe=0.0, **kwargs):
+                seen.append(afe)
+                return super().get_seds(*args, **kwargs)
+
+        pop = AlphaPop()
+        rng = np.random.default_rng(1)
+        flux = rng.uniform(0.5, 1.5, (4, 3))
+        err = np.full((4, 3), 0.1)
+        lnl = isochrone_population_loglike(
+            [-1.0, 9.8, 0.1, 3.1, 1000.0, 0.05],
+            pop,
+            flux,
+            err,
+            smf_grid=np.array([0.0, 0.5]),
+            eep_grid=np.linspace(300, 400, 10),
+            afe=0.4,
+        )
+        assert np.isfinite(lnl)
+        assert seen == [0.4, 0.4]
+
+    def test_non_solar_afe_changes_mist_v25_cluster_grid(self):
+        from conftest import requires_data
+
+        from brutus.core import Isochrone, StellarPop
+
+        iso = Isochrone(
+            mistfile=requires_data("MIST_2.5_iso_vvcrit0.0.h5"), verbose=False
+        )
+        pop = StellarPop(
+            isochrone=iso,
+            filters=["Gaia_G_MAW", "Gaia_BP_MAWf", "Gaia_RP_MAW"],
+            verbose=False,
+        )
+        kw = dict(
+            feh=-1.0,
+            loga=10.0,
+            av=0.0,
+            rv=3.3,
+            dist=1000.0,
+            smf_grid=np.array([0.0]),
+            eep_grid=np.linspace(202.0, 605.0, 80),
+            corr_params=(0.0, 0.0, 30.0, 0.0),
+        )
+        g0 = generate_isochrone_population_grid(pop, afe=0.0, **kw)
+        g4 = generate_isochrone_population_grid(pop, afe=0.4, **kw)
+        assert g0["photometry"].shape[0] > 0 and g4["photometry"].shape[0] > 0
+        # Alpha-enhanced isochrone is cooler/fainter at fixed [Fe/H] and age
+        assert not np.allclose(g0["masses"][:20], g4["masses"][:20])

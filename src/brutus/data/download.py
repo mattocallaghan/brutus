@@ -32,8 +32,9 @@ _dois = {
 }
 
 # Provisional Zenodo hosting (DOI: 10.5281/zenodo.25234171; concept DOI:
-# 10.5281/zenodo.25085424) for the filter curves, spectral emulators, and
-# lightweight FastNN networks. URLs/DOIs may later be aligned with Harvard
+# 10.5281/zenodo.25085424) for the new filter curves, spectral emulators,
+# lightweight FastNN networks, MIST v1.2 (vvcrit0.4 tracks), MIST v2.5, and
+# PARSEC v2.0 (0.10 Msun+) grids. URLs/DOIs may later be aligned with Harvard
 # Dataverse mirrors. Each file is fetched individually by Pooch so users
 # download only what they request.
 _ZENODO_RECORD = "25234171"
@@ -56,6 +57,25 @@ _zenodo_urls = {
         "phoenix_newera_r2000.h5",
         "tlusty_ob_r2000.h5",
         "open_stitch_r2000.h5",
+        "MIST_1.2_EEPtrk_vvcrit0.4.h5",
+        "MIST_2.5_EEPtrk_vvcrit0.0.h5",
+        "MIST_2.5_EEPtrk_vvcrit0.4.h5",
+        "MIST_2.5_iso_vvcrit0.0.h5",
+        "MIST_2.5_iso_vvcrit0.4.h5",
+        "PARSEC_2.0_EEPtrk_rot0.00.h5",
+        "PARSEC_2.0_EEPtrk_rot0.30.h5",
+        "PARSEC_2.0_EEPtrk_rot0.60.h5",
+        "PARSEC_2.0_EEPtrk_rot0.80.h5",
+        "PARSEC_2.0_EEPtrk_rot0.90.h5",
+        "PARSEC_2.0_EEPtrk_rot0.95.h5",
+        "PARSEC_2.0_EEPtrk_rot0.99.h5",
+        "PARSEC_2.0_iso_rot0.00.h5",
+        "PARSEC_2.0_iso_rot0.30.h5",
+        "PARSEC_2.0_iso_rot0.60.h5",
+        "PARSEC_2.0_iso_rot0.80.h5",
+        "PARSEC_2.0_iso_rot0.90.h5",
+        "PARSEC_2.0_iso_rot0.95.h5",
+        "PARSEC_2.0_iso_rot0.99.h5",
     )
 }
 
@@ -96,6 +116,27 @@ strato = pooch.create(
         "tlusty_ob_r2000.h5": "94a3a8cf72d8518d3e4332f8b8e0b97e612ba79615abcace716eee6d4b301608",
         "open_stitch_r2000.h5": "b9e63c36bd4f7af8afb87aa15889fe535649c272ec47f68c94618f380c689543",
         "c3k_v1.3_r2000.h5": "ed4c01ca9f781e5ac852f7d996dd2dbc45888d3d16ca93ac60f03ec12f14e416",
+        # MIST v1.2 rotating tracks and MIST v2.5 tracks & isochrones
+        "MIST_1.2_EEPtrk_vvcrit0.4.h5": "484accf2e6c51b7db091516df52063b6ee69e161d06a063f754d50dc9b889e0b",
+        "MIST_2.5_EEPtrk_vvcrit0.0.h5": "18a25ec2489c539a952e906f5ef80bd9230b4e74e7bd5610667faec33f7821a1",
+        "MIST_2.5_EEPtrk_vvcrit0.4.h5": "e993bd12881c98aa69975df6ca625f9357a32941aa74cfe88f9e977f42915180",
+        "MIST_2.5_iso_vvcrit0.0.h5": "e74de3ede34e336b070043fb041d9bdfc91df99ef251807a0e67909201f8d7b3",
+        "MIST_2.5_iso_vvcrit0.4.h5": "5be8753b8b3cdd0c568f1e6542b70418e5a87d248e0b9663d0e8432d8ee7682f",
+        # PARSEC v2.0 tracks & isochrones (all 7 rotation rates, 0.10 Msun+)
+        "PARSEC_2.0_EEPtrk_rot0.00.h5": "77a69882db4f367cd1a7cac4adccfedbe6d827ee85abe35f03e5ae1e9bb97dd2",
+        "PARSEC_2.0_EEPtrk_rot0.30.h5": "b83cc4616a0dda654ec60ef144364347aa044a88fc96fb96d24da0dc1fa4289b",
+        "PARSEC_2.0_EEPtrk_rot0.60.h5": "d2e4423ab2637ca949a86447a52faaed49aa733305630a6a29c45fddddcbc142",
+        "PARSEC_2.0_EEPtrk_rot0.80.h5": "1902e4a5fac71e0f008b685722222869d17e82ed9b13b58bb37007f27ac65899",
+        "PARSEC_2.0_EEPtrk_rot0.90.h5": "0c54f6f804eda38bc64af7924cd489e8b0b3aad39b3964d89fbf8967da55d07a",
+        "PARSEC_2.0_EEPtrk_rot0.95.h5": "d1258f9b087566d889eac2d5d7ae6b25b7105e9af2c7fc92879104f442b83602",
+        "PARSEC_2.0_EEPtrk_rot0.99.h5": "605cb3d0dec75312a0145c07bff307490d89d110502c4bd3e1cae8647f4bdbb9",
+        "PARSEC_2.0_iso_rot0.00.h5": "dadd78f6395ff91e92476b61beeb402ea72919951628ce2816d9090278e6e9e5",
+        "PARSEC_2.0_iso_rot0.30.h5": "2a8a1512e91f9e2b6ebabb7fae0bde93bca0c0988335c6af8112e9881862b83d",
+        "PARSEC_2.0_iso_rot0.60.h5": "2175c6fe36090965275d80b0915f46128f09b6c17941ef5201e295c368d1a270",
+        "PARSEC_2.0_iso_rot0.80.h5": "bec3afba4d6b8678a3000c8182506eefd245d32b98d98925b35630ffc7b5841c",
+        "PARSEC_2.0_iso_rot0.90.h5": "8ababae216ef6ad4c6a2afc34a449e6e892c0a0f051cedd248bed299adf043f4",
+        "PARSEC_2.0_iso_rot0.95.h5": "a172c71e05679a35b98260f807982483484cbed1f223228bfec49dbc144240ce",
+        "PARSEC_2.0_iso_rot0.99.h5": "d8a1d3fce942c7a0b5d050fa8b9307ce3ad9060fbbfaf6754e61920b61d82427",
     },
     env="ASTRO_BRUTUS_DATA_DIR",  # Environment variable to override cache path
     retry_if_failed=3,  # Retry downloads up to 3 times if they fail
@@ -111,11 +152,45 @@ strato.urls = {
 }
 
 # File names of the options of each fetch_* function.
+# Short family aliases ("MIST", "MIST_2.5", "MIST_1.2", "PARSEC", "PARSEC_2.0")
+# select the legacy non-rotating (v/vcrit = 0.0 / omega_i = 0.00) default for
+# that grid family; explicit rotation keys select any other rotation rate.
 _ISOS = {
+    "MIST": "MIST_2.5_iso_vvcrit0.0.h5",
+    "MIST_1.2": "MIST_1.2_iso_vvcrit0.0.h5",
     "MIST_1.2_vvcrit0.0": "MIST_1.2_iso_vvcrit0.0.h5",
     "MIST_1.2_vvcrit0.4": "MIST_1.2_iso_vvcrit0.4.h5",
+    "MIST_2.5": "MIST_2.5_iso_vvcrit0.0.h5",
+    "MIST_2.5_vvcrit0.0": "MIST_2.5_iso_vvcrit0.0.h5",
+    "MIST_2.5_vvcrit0.4": "MIST_2.5_iso_vvcrit0.4.h5",
+    "PARSEC": "PARSEC_2.0_iso_rot0.00.h5",
+    "PARSEC_2.0": "PARSEC_2.0_iso_rot0.00.h5",
+    "PARSEC_2.0_rot0.00": "PARSEC_2.0_iso_rot0.00.h5",
+    "PARSEC_2.0_rot0.30": "PARSEC_2.0_iso_rot0.30.h5",
+    "PARSEC_2.0_rot0.60": "PARSEC_2.0_iso_rot0.60.h5",
+    "PARSEC_2.0_rot0.80": "PARSEC_2.0_iso_rot0.80.h5",
+    "PARSEC_2.0_rot0.90": "PARSEC_2.0_iso_rot0.90.h5",
+    "PARSEC_2.0_rot0.95": "PARSEC_2.0_iso_rot0.95.h5",
+    "PARSEC_2.0_rot0.99": "PARSEC_2.0_iso_rot0.99.h5",
 }
-_TRACKS = {"MIST_1.2_vvcrit0.0": "MIST_1.2_EEPtrk.h5"}
+_TRACKS = {
+    "MIST": "MIST_2.5_EEPtrk_vvcrit0.0.h5",
+    "MIST_1.2": "MIST_1.2_EEPtrk.h5",
+    "MIST_1.2_vvcrit0.0": "MIST_1.2_EEPtrk.h5",
+    "MIST_1.2_vvcrit0.4": "MIST_1.2_EEPtrk_vvcrit0.4.h5",
+    "MIST_2.5": "MIST_2.5_EEPtrk_vvcrit0.0.h5",
+    "MIST_2.5_vvcrit0.0": "MIST_2.5_EEPtrk_vvcrit0.0.h5",
+    "MIST_2.5_vvcrit0.4": "MIST_2.5_EEPtrk_vvcrit0.4.h5",
+    "PARSEC": "PARSEC_2.0_EEPtrk_rot0.00.h5",
+    "PARSEC_2.0": "PARSEC_2.0_EEPtrk_rot0.00.h5",
+    "PARSEC_2.0_rot0.00": "PARSEC_2.0_EEPtrk_rot0.00.h5",
+    "PARSEC_2.0_rot0.30": "PARSEC_2.0_EEPtrk_rot0.30.h5",
+    "PARSEC_2.0_rot0.60": "PARSEC_2.0_EEPtrk_rot0.60.h5",
+    "PARSEC_2.0_rot0.80": "PARSEC_2.0_EEPtrk_rot0.80.h5",
+    "PARSEC_2.0_rot0.90": "PARSEC_2.0_EEPtrk_rot0.90.h5",
+    "PARSEC_2.0_rot0.95": "PARSEC_2.0_EEPtrk_rot0.95.h5",
+    "PARSEC_2.0_rot0.99": "PARSEC_2.0_EEPtrk_rot0.99.h5",
+}
 _DUSTMAPS = {"bayestar19": "bayestar2019_v1.h5"}
 _GRIDS = {
     "mist_v9": "grid_mist_v9.h5",
@@ -272,8 +347,16 @@ def fetch_isos(iso="MIST_1.2_vvcrit0.0", *, target_dir="."):
     iso : str, optional
         The desired isochrone file. Available options:
 
-        - 'MIST_1.2_vvcrit0.0' (default) : Non-rotating MIST v1.2 isochrones
+        - 'MIST_1.2_vvcrit0.0' (alias 'MIST_1.2', default) : Non-rotating
+          MIST v1.2 isochrones
         - 'MIST_1.2_vvcrit0.4' : Rotating MIST v1.2 isochrones
+        - 'MIST' (alias 'MIST_2.5', 'MIST_2.5_vvcrit0.0') : Non-rotating MIST v2.5
+          isochrones, [alpha/Fe] from -0.2 to +0.6
+        - 'MIST_2.5_vvcrit0.4' : Rotating MIST v2.5 isochrones
+        - 'PARSEC' (alias 'PARSEC_2.0', 'PARSEC_2.0_rot0.00') :
+          Non-rotating PARSEC v2.0 isochrones
+        - 'PARSEC_2.0_rot0.30' .. 'PARSEC_2.0_rot0.99' : Rotating PARSEC v2.0
+          isochrones (omega_i = 0.30, 0.60, 0.80, 0.90, 0.95, 0.99)
 
     target_dir : str, optional
         Keyword-only. The directory that gets a link to the downloaded file,
@@ -312,7 +395,16 @@ def fetch_tracks(track="MIST_1.2_vvcrit0.0", *, target_dir="."):
     track : str, optional
         The desired track file. Available options:
 
-        - 'MIST_1.2_vvcrit0.0' (default) : Non-rotating MIST v1.2 tracks
+        - 'MIST_1.2_vvcrit0.0' (alias 'MIST_1.2', default) : Non-rotating
+          MIST v1.2 tracks
+        - 'MIST_1.2_vvcrit0.4' : Rotating MIST v1.2 tracks
+        - 'MIST' (alias 'MIST_2.5', 'MIST_2.5_vvcrit0.0') : Non-rotating MIST v2.5
+          tracks, [alpha/Fe] from -0.2 to +0.6
+        - 'MIST_2.5_vvcrit0.4' : Rotating MIST v2.5 tracks
+        - 'PARSEC' (alias 'PARSEC_2.0', 'PARSEC_2.0_rot0.00') :
+          Non-rotating PARSEC v2.0 tracks in the MIST EEP layout
+        - 'PARSEC_2.0_rot0.30' .. 'PARSEC_2.0_rot0.99' : Rotating PARSEC v2.0
+          tracks (omega_i = 0.30, 0.60, 0.80, 0.90, 0.95, 0.99)
 
     target_dir : str, optional
         Keyword-only. The directory that gets a link to the downloaded file,
