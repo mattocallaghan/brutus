@@ -7,6 +7,7 @@ neural network bolometric corrections (`FastNN`, `FastNNPredictor`), and
 reddened SED evaluation (`get_seds`).
 """
 
+from .calibration import LocalTrackCorrection, SpectralCalibration
 from .grid_generation import GridGenerator
 from .individual import EEPTracks, StarEvolTrack, StarGrid
 from .neural_nets import FastNN, FastNNPredictor
@@ -23,4 +24,6 @@ __all__ = [
     "Isochrone",
     "StellarPop",
     "GridGenerator",
+    "SpectralCalibration",
+    "LocalTrackCorrection",
 ]

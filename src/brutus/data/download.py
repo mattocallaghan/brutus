@@ -12,6 +12,7 @@ __all__ = [
     "fetch_offsets",
     "fetch_nns",
     "fetch_filters",
+    "fetch_calibrations",
 ]
 
 import pooch
@@ -33,10 +34,10 @@ _dois = {
 
 # Provisional Zenodo hosting (DOI: 10.5281/zenodo.25234171; concept DOI:
 # 10.5281/zenodo.25085424) for the new filter curves, spectral emulators,
-# lightweight FastNN networks, MIST v1.2 (vvcrit0.4 tracks), MIST v2.5, and
-# PARSEC v2.0 (0.10 Msun+) grids. URLs/DOIs may later be aligned with Harvard
-# Dataverse mirrors. Each file is fetched individually by Pooch so users
-# download only what they request.
+# lightweight FastNN networks, MIST v1.2 (vvcrit0.4 tracks), MIST v2.5,
+# PARSEC v2.0 (0.10 Msun+) grids, and empirical calibrations. URLs/DOIs may
+# later be aligned with Harvard Dataverse mirrors. Each file is fetched
+# individually by Pooch so users download only what they request.
 _ZENODO_RECORD = "25234171"
 _ZENODO_BASE = f"https://zenodo.org/records/{_ZENODO_RECORD}/files"
 _zenodo_urls = {
@@ -76,6 +77,14 @@ _zenodo_urls = {
         "PARSEC_2.0_iso_rot0.90.h5",
         "PARSEC_2.0_iso_rot0.95.h5",
         "PARSEC_2.0_iso_rot0.99.h5",
+        "cal_mist_v2.5_open_stitch_r2000.h5",
+        "corrections_mist_v2.5_open_stitch_r2000.h5",
+        "corrections_mist_v2.5_open_stitch_r2000.txt",
+        "offsets_mist_v2.5_open_stitch_r2000.txt",
+        "cal_parsec_v2.0_open_stitch_r2000.h5",
+        "corrections_parsec_v2.0_open_stitch_r2000.h5",
+        "corrections_parsec_v2.0_open_stitch_r2000.txt",
+        "offsets_parsec_v2.0_open_stitch_r2000.txt",
     )
 }
 
@@ -98,6 +107,15 @@ strato = pooch.create(
         "nn_c3k.h5": "bc86d4bf55b2173b97435d24337579a2f337e80ed050c73f1e31abcd04163259",
         # Filter curves and CALSPEC Vega spectrum
         "filters_v1.h5": "9e823d23d152c4b6c4e527020ff1a92f2e6dffe9b67f4d577fe58a228d52876a",
+        # Empirical spectral, track, and photometric-offset calibrations (ab_vega_smooth)
+        "cal_mist_v2.5_open_stitch_r2000.h5": "e5553babf98c510bfd0f17e4db3f71104c6ebbac301da750e3da3a99e9c1debd",
+        "corrections_mist_v2.5_open_stitch_r2000.h5": "54e00d7a92a71b25a6b8ec9253f2ae4fa9976aad14b59be1dccefd4eb24eb01a",
+        "corrections_mist_v2.5_open_stitch_r2000.txt": "4a1e528764d03a79b3f55acc89b440a863b2fba66b71f065d447836f09545a9e",
+        "offsets_mist_v2.5_open_stitch_r2000.txt": "8d0ec9d65cc7f1c1fec88d4c2e20a77d463ce01de04f6a69b98fe0b5a9375155",
+        "cal_parsec_v2.0_open_stitch_r2000.h5": "a23f47bc03905b95dc83e78f2767fdfa107ecf3368388c8e36f84a156bb62e0e",
+        "corrections_parsec_v2.0_open_stitch_r2000.h5": "2bb079cfe4515f49a44c00d8586ba8e19251404c6e70774d7af68b14bbdbd2ea",
+        "corrections_parsec_v2.0_open_stitch_r2000.txt": "b0b1691651127c67084baaefcf6ef8591eb449662c453b152cca020511af2ac3",
+        "offsets_parsec_v2.0_open_stitch_r2000.txt": "4ca4f58ec6a1ea5c96f53b6474ba2e1b040e52f5336eb0f518c64b3be404f971",
         # Lightweight FastNN bolometric-correction networks (H=24, g23)
         "nn_bosz2024.h5": "632d8ee6f32298b64353f27c240aaee483f04431ffba317abc3ab1b277ef9e85",
         "nn_marcs_bosz.h5": "81640cfb397957af88b962f81b34e0c1d2ee5fcbc5777e88a1efcf98265c9629",
@@ -201,6 +219,8 @@ _OFFSETS = {
     "mist_v9": "offsets_mist_v9.txt",
     "mist_v8": "offsets_mist_v8.txt",
     "bayestar_v5": "offsets_bs_v9.txt",
+    "mist_v2.5_open_stitch_r2000": "offsets_mist_v2.5_open_stitch_r2000.txt",
+    "parsec_v2.0_open_stitch_r2000": "offsets_parsec_v2.0_open_stitch_r2000.txt",
 }
 _NNS = {
     "c3k": "nn_c3k.h5",
@@ -222,6 +242,14 @@ _NNS = {
     "c3k_v1.3_r2000": "c3k_v1.3_r2000.h5",
 }
 _FILTERS = {"v1": "filters_v1.h5"}
+_CALIBRATIONS = {
+    "parsec_v2.0_open_stitch_r2000": "cal_parsec_v2.0_open_stitch_r2000.h5",
+    "mist_v2.5_open_stitch_r2000": "cal_mist_v2.5_open_stitch_r2000.h5",
+    "tracks_parsec_v2.0_open_stitch_r2000": "corrections_parsec_v2.0_open_stitch_r2000.h5",
+    "tracks_mist_v2.5_open_stitch_r2000": "corrections_mist_v2.5_open_stitch_r2000.h5",
+    "tier1_parsec_v2.0_open_stitch_r2000": "corrections_parsec_v2.0_open_stitch_r2000.txt",
+    "tier1_mist_v2.5_open_stitch_r2000": "corrections_mist_v2.5_open_stitch_r2000.txt",
+}
 
 # Files without a download URL yet raise NotImplementedError in fetch_* until
 # added to _dois or _zenodo_urls above; until then they are found locally in
@@ -520,6 +548,10 @@ def fetch_offsets(grid="mist_v9", *, target_dir="."):
         - 'mist_v9' (default) : Offsets for MIST v1.2 with corrections (v9)
         - 'mist_v8' : Offsets for MIST v1.2 with corrections (v8)
         - 'bayestar_v5' : Offsets for Bayestar models (v5)
+        - 'parsec_v2.0_open_stitch_r2000' : Pure survey zero-points for
+          PARSEC v2.0 + ``open_stitch_r2000``
+        - 'mist_v2.5_open_stitch_r2000' : Pure survey zero-points for
+          MIST v2.5 + ``open_stitch_r2000``
 
     target_dir : str, optional
         Keyword-only. The directory that gets a link to the downloaded file,
@@ -626,3 +658,47 @@ def fetch_filters(version="v1", *, target_dir="."):
         While the file is not hosted.
     """
     return _fetch(_file_name(_FILTERS, "version", version), target_dir)
+
+
+def fetch_calibrations(cal="parsec_v2.0_open_stitch_r2000", *, target_dir="."):
+    """
+    Download empirical spectral or evolutionary-track calibration files to the
+    target directory.
+
+    Parameters
+    ----------
+    cal : str, optional
+        The desired calibration file. Available options:
+
+        - 'parsec_v2.0_open_stitch_r2000' (default) : Pre-passband spectral
+          calibration and covariance for PARSEC v2.0 + ``open_stitch_r2000``
+        - 'mist_v2.5_open_stitch_r2000' : Pre-passband spectral calibration
+          and covariance for MIST v2.5 + ``open_stitch_r2000``
+        - 'tracks_parsec_v2.0_open_stitch_r2000' : Local B-spline track
+          corrections (Tier 2 HDF5) for PARSEC v2.0 + ``open_stitch_r2000``
+        - 'tracks_mist_v2.5_open_stitch_r2000' : Local B-spline track
+          corrections (Tier 2 HDF5) for MIST v2.5 + ``open_stitch_r2000``
+        - 'tier1_parsec_v2.0_open_stitch_r2000' : Global 4-parameter track
+          corrections (Tier 1 text) for PARSEC v2.0 + ``open_stitch_r2000``
+        - 'tier1_mist_v2.5_open_stitch_r2000' : Global 4-parameter track
+          corrections (Tier 1 text) for MIST v2.5 + ``open_stitch_r2000``
+
+    target_dir : str, optional
+        Keyword-only. The directory that gets a link to the downloaded file,
+        or a copy where the file system has no links. The file itself is
+        stored in the brutus download directory (the Pooch cache, or
+        ``$ASTRO_BRUTUS_DATA_DIR`` when set). Default is ".".
+
+    Returns
+    -------
+    file_path : pathlib.Path
+        Path to the downloaded calibration file.
+
+    Raises
+    ------
+    ValueError
+        If the option is not one of those listed.
+    NotImplementedError
+        While the file is not hosted.
+    """
+    return _fetch(_file_name(_CALIBRATIONS, "cal", cal), target_dir)

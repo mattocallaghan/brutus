@@ -143,6 +143,26 @@ law (see {doc}`/spectral_seds`). Pass a `SpectralPredictor` to
 .. autofunction:: brutus.core.spectral.g23
 ```
 
+## Empirical Calibration (in development)
+
+A `SpectralCalibration` corrects the emulated spectrum before passband
+integration (pass it to `SpectralPredictor` with `calfile=`). A
+`LocalTrackCorrection` corrects the tracks in temperature and radius (pass it,
+or the path of its file, as `corr_params=`).
+
+```{eval-rst}
+.. autoclass:: SpectralCalibration
+   :members:
+   :show-inheritance:
+```
+
+```{eval-rst}
+.. autoclass:: LocalTrackCorrection
+   :members:
+   :special-members: __call__
+   :show-inheritance:
+```
+
 ## Grid Generation
 
 ```{eval-rst}

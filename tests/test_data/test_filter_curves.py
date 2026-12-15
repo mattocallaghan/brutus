@@ -146,7 +146,10 @@ def test_hosted_filters_and_models_have_urls_and_sha256_hashes():
         "filters_v1.h5",
         "nn_bosz2024.h5",
         "bosz2024_r2000.h5",
-        "open_stitch_r2000.h5",
+        "PARSEC_2.0_EEPtrk_rot0.00.h5",
+        "cal_parsec_v2.0_open_stitch_r2000.h5",
+        "corrections_parsec_v2.0_open_stitch_r2000.h5",
+        "offsets_parsec_v2.0_open_stitch_r2000.txt",
     ):
         assert fname not in _NOT_HOSTED
         assert fname in strato.urls

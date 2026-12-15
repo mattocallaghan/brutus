@@ -1,7 +1,7 @@
 # Spectral SEDs and FastNN BC Models
 
 :::{warning}
-**Provisional hosting and calibration status.** The open R = 2000 spectral emulators, lightweight `FastNN` models (`nn_*.h5`), and `filters_v1.h5` are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`, downloaded individually via `fetch_nns` and `fetch_filters`); URLs and DOIs may later be aligned with Harvard Dataverse mirrors. `c3k_v1.3` remains local-only pending redistribution confirmation. Only `nn_c3k.h5` paired with MIST v1.2 has calibrated empirical corrections ({doc}`stellar_models`) and photometric offsets ({doc}`photometric_offsets`) in this release; other pairs warn and apply no empirical track corrections.
+**Provisional hosting and calibration status.** The open R = 2000 spectral emulators, lightweight `FastNN` models (`nn_*.h5`), `filters_v1.h5`, and empirical calibrations for `open_stitch_r2000` (with PARSEC v2.0 and MIST v2.5) are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`, downloaded individually via `fetch_nns`, `fetch_filters`, `fetch_calibrations`, and `fetch_offsets`); URLs and DOIs may later be aligned with Harvard Dataverse mirrors. `c3k_v1.3` remains local-only pending redistribution confirmation. Uncalibrated pairs warn and apply no empirical track corrections.
 :::
 
 {class}`~brutus.core.neural_nets.FastNNPredictor` predicts bolometric corrections with one lightweight 3-layer sigmoid network per filter, so its passbands, zero points, and extinction law are fixed at training time. {class}`~brutus.core.spectral.SpectralPredictor` emulates the R = 2000 stellar surface spectrum, reddens it with any extinction law, and integrates it through any filter transmission curve. Both share the `FastNNPredictor` interface and plug into `StarEvolTrack`, `StellarPop`, and `GridGenerator`:
@@ -31,10 +31,10 @@ from brutus.core.spectral import SpectralPredictor
 from brutus.data import load_models
 
 bands = ["Gaia_G_DR3", "Gaia_BP_DR3", "Gaia_RP_DR3", "LSST_g", "LSST_r", "2MASS_Ks", "Roman_F146"]
-gen = GridGenerator(EEPTracks(), predictor=SpectralPredictor(filters=bands))
-gen.make_grid(output_file="grid_spectral.h5")
+gen = GridGenerator(EEPTracks("PARSEC"), predictor=SpectralPredictor(filters=bands))
+gen.make_grid(output_file="grid_parsec_spectral.h5")
 
-models, labels, label_mask = load_models("grid_spectral.h5", filters=bands)
+models, labels, label_mask = load_models("grid_parsec_spectral.h5", filters=bands)
 bf = BruteForce(StarGrid(models, labels, label_mask, filters=bands))
 ```
 
@@ -42,7 +42,7 @@ bf = BruteForce(StarGrid(models, labels, label_mask, filters=bands))
 
 Users do not need to download all atmosphere grids:
 
-- **Default `SpectralPredictor()`** uses **`open_stitch_r2000`** (29.6 MB) plus `filters_v1.h5` (0.87 MB), a single-file 100% open-source composite covering 2300 to 55000 K and $[\alpha/{\rm Fe}] \in [-0.2, +0.6]$ across the full H-R diagram. Individual atmosphere grids (`bosz2024_r2000`, `phoenix_newera_r2000`, `tlusty_ob_r2000`, etc.) are optional and selected by name.
+- **Default `SpectralPredictor()`** uses **`open_stitch_r2000`** (29.6 MB) plus `filters_v1.h5` (0.87 MB), a single-file 100% open-source composite covering 2300 to 55000 K and $[\alpha/{\rm Fe}] \in [-0.2, +0.6]$ across the full H-R diagram. By default `apply_cal=True` loads the bolometrically conserved PARSEC v2.0 pre-passband spectral calibration (`cal_parsec_v2.0_open_stitch_r2000.h5`) when present; pass `apply_cal=False` for raw uncalibrated spectra, or `calfile="mist_v2.5_open_stitch_r2000"` (or a file path) to select another calibration. Individual atmosphere grids (`bosz2024_r2000`, `phoenix_newera_r2000`, `tlusty_ob_r2000`, etc.) are optional and selected by name.
 - **Default lightweight `FastNNPredictor()`** uses `c3k` (`nn_c3k.h5`, 0.25 MB via `fetch_nns()`), calibrated with MIST v1.2. For 88 filters and Gordon et al. (2023) extinction in fast cluster MCMC loops, download a single lightweight `nn_<grid>.h5` (0.58 MB), such as `open_stitch` or `bosz2024`.
 - Printing any predictor (`repr(pred)`), checking `pred.sed_model`, or initializing with `verbose=True` shows which atmosphere grid is active.
 

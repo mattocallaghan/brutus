@@ -95,6 +95,10 @@ models, labels, label_mask = load_models('/path/to/my_custom_grid.h5')
 .. autofunction:: fetch_filters
 ```
 
+```{eval-rst}
+.. autofunction:: fetch_calibrations
+```
+
 ## Data Loading
 
 ```{eval-rst}

@@ -3,7 +3,7 @@
 `brutus` separates stellar evolution models (which map initial mass, evolutionary phase, age, and composition to $T_{\rm eff}$, $\log g$, and $L$) from stellar atmosphere models (which map those surface parameters and extinction to bolometric corrections or spectra). Users download only the specific files they need because every `fetch_*` function fetches a single file on demand.
 
 :::{note}
-**Provisional hosting and defaults.** Original `brutus` defaults (MIST v1.2 `vvcrit0.0` paired with `nn_c3k.h5` on Harvard Dataverse) remain unchanged for backwards compatibility. Additional grids and emulators are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`).
+**Provisional hosting and defaults.** Original `brutus` defaults (MIST v1.2 `vvcrit0.0` paired with `nn_c3k.h5` on Harvard Dataverse) remain unchanged for backwards compatibility. Additional grids, emulators, and empirical spectral and local track calibrations for `open_stitch_r2000` with PARSEC v2.0 and MIST v2.5 are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`, toggled with `apply_cal=True`/`False` and `apply_corr=True`/`False`).
 :::
 
 ## Quick recommendations

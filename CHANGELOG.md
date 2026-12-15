@@ -20,26 +20,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `corrections_<model_set>_<sed_model>.txt`. MIST with `nn_c3k` keeps its
   default corrections, and other pairs without a calibration file get none and
   a warning. The `EEPTracks` cache stores `model_set` (cache version 4). (MOC)
-- **Spectral SED emulators and lightweight `FastNN` BC models.**
-  `brutus.core.spectral.SpectralPredictor` integrates an emulated R = 2000
-  stellar surface spectrum (Planck blackbody baseline + physics features, with
-  fast `(A_V, 1/R_V)` pre-gridded passband integration) through any stored
-  filter (`brutus.data.filters.ALL_FILTERS`, 88 bands in `filters_v1.h5` with
-  CALSPEC Vega) or custom `Filter` and any extinction law (default Gordon et
-  al. 2023 `g23`), returning NaN outside the training lattice. Matched
-  R = 2000 emulators and lightweight `FastNN` networks (`nn_<grid>.h5`,
-  H = 24, `g23`) are registered in `fetch_nns` across BOSZ 2024, MARCS/ATLAS9
-  BOSZ splits, CK03, PHOENIX NewEra V3, TLUSTY O/B, `open_stitch` (default for
-  `SpectralPredictor`), and C3K v1.3, with named loading in `FastNN`. (MOC)
+- **Spectral SED emulators and lightweight `FastNN` BC models across multiple
+  atmosphere grids.** `brutus.core.spectral.SpectralPredictor` integrates an
+  emulated R = 2000 stellar surface spectrum (Planck blackbody baseline +
+  physics features, with fast `(A_V, 1/R_V)` pre-gridded passband integration)
+  through any filter curve (`brutus.data.filters.ALL_FILTERS`, 88 filters
+  stored in `filters_v1.h5` with CALSPEC Vega) and any extinction law (default
+  Gordon et al. 2023 `g23`), returning NaN outside the training lattice.
+  Matched R = 2000 spectral emulators (`<grid>_r2000.h5`) and lightweight
+  single-passband `FastNN` networks (`nn_<grid>.h5`, H = 24, 88/84 bands,
+  `g23`) are registered in `fetch_nns` for BOSZ 2024, MARCS/ATLAS9 BOSZ
+  splits, Castelli & Kurucz 2003, PHOENIX NewEra V3, TLUSTY O/B, the
+  open-source composite `open_stitch`, and C3K v1.3. `FastNN` also resolves
+  registered model names from the brutus data directories. (MOC)
 - **MIST v1.2 (`vvcrit0.4` tracks), MIST v2.5, and PARSEC v2.0 track and
   isochrone grids, plus non-solar `[alpha/Fe]` cluster fitting.**
   `fetch_tracks` and `fetch_isos` register MIST v1.2 (`vvcrit0.0`/`0.4`),
   MIST v2.5 (`vvcrit0.0`/`0.4`, `[alpha/Fe]` from -0.2 to +0.6), and
-  PARSEC v2.0 (`rot0.00`..`rot0.99`, `0.10 Msun+`), with family aliases
-  (`"MIST"`, `"PARSEC"`) and named loading in `EEPTracks` and `Isochrone`.
-  `generate_isochrone_population_grid` and `isochrone_population_loglike`
-  accept an optional `afe=0.0` parameter for fitting alpha-enhanced clusters.
-  (MOC)
+  PARSEC v2.0 (`rot0.00`..`rot0.99`). `generate_isochrone_population_grid`
+  and `isochrone_population_loglike` accept an optional `afe=0.0` parameter
+  for fitting alpha-enhanced clusters. (MOC)
+- **Pure-NumPy pre-passband spectral and local track calibrations.**
+  `brutus.core.SpectralCalibration` applies a bolometrically conserved cubic
+  B-spline continuum correction and projects a factorized model covariance
+  onto any passband (`SpectralPredictor.sed_cov`), controlled by
+  `apply_cal=True` (defaulting to the PARSEC v2.0 calibration when present),
+  `calfile=`, and `apply_zp=False`. `brutus.core.LocalTrackCorrection` applies
+  a solar-anchored tensor B-spline `(dlogT, dlogR)` correction with full
+  Stefan-Boltzmann consistency (`dlogl = 4*dlogt + 2*dlogr`); `EEPTracks` and
+  `Isochrone` prefer `corrections_<model_set>_<sed_model>.h5` over `.txt` when
+  `apply_corr=True`, and `brutus.data.fetch_calibrations` manages the
+  calibration files. (MOC)
 
 ### Changed
 

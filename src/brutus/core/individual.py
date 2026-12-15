@@ -113,30 +113,40 @@ DEFAULT_CORR_PARAMS = (0.09, -0.09, 30.0, 0.5)
 def _calibrated_corr_params(obj, sed_model=DEFAULT_SED_MODEL):
     """
     Correction parameters calibrated for the models of `obj` (an `EEPTracks` or
-    `Isochrone`) with SEDs from `sed_model`, read once from
-    ``corrections_<model_set>_<sed_model>.txt`` (found like the other data
-    files). Without that file, MIST with the C3K neural network uses
-    `DEFAULT_CORR_PARAMS`; other pairs get None and a warning.
+    `Isochrone`) with SEDs from `sed_model`.
+
+    Looks first for a local B-spline track correction
+    ``corrections_<model_set>_<sed_model>.h5`` (`LocalTrackCorrection`), then
+    for a 4-parameter text file ``corrections_<model_set>_<sed_model>.txt``
+    (found like the other data files). Without either file, MIST with the C3K
+    neural network uses `DEFAULT_CORR_PARAMS`; other pairs get None and a
+    warning.
     """
     cache = obj.__dict__.setdefault("_corr_params", {})
     if sed_model not in cache:
         model_set = getattr(obj, "model_set", DEFAULT_MODEL_SET)
-        name = f"corrections_{model_set}_{sed_model}.txt".lower().replace(" ", "_")
+        stem = f"corrections_{model_set}_{sed_model}".lower().replace(" ", "_")
         try:
-            vals = dict(np.loadtxt(_find_data_file((name,)), dtype=str))
-            keys = ("dtdm", "drdm", "msto_smooth", "feh_scale")
-            cache[sed_model] = tuple(float(vals[k]) for k in keys)
+            cache[sed_model] = _resolve_track_correction(
+                _find_data_file((f"{stem}.h5",))
+            )
         except FileNotFoundError:
-            cache[sed_model] = None
-            if (model_set, sed_model) == (DEFAULT_MODEL_SET, DEFAULT_SED_MODEL):
-                cache[sed_model] = DEFAULT_CORR_PARAMS
-            else:
-                warnings.warn(
-                    f"Calibration file {name} does not exist, so no empirical "
-                    f"corrections are applied to the '{model_set}' models with "
-                    f"'{sed_model}' SEDs.",
-                    stacklevel=3,
-                )
+            name = f"{stem}.txt"
+            try:
+                vals = dict(np.loadtxt(_find_data_file((name,)), dtype=str))
+                keys = ("dtdm", "drdm", "msto_smooth", "feh_scale")
+                cache[sed_model] = tuple(float(vals[k]) for k in keys)
+            except FileNotFoundError:
+                cache[sed_model] = None
+                if (model_set, sed_model) == (DEFAULT_MODEL_SET, DEFAULT_SED_MODEL):
+                    cache[sed_model] = DEFAULT_CORR_PARAMS
+                else:
+                    warnings.warn(
+                        f"Calibration file {stem}.h5 or {name} does not exist, "
+                        f"so no empirical corrections are applied to the "
+                        f"'{model_set}' models with '{sed_model}' SEDs.",
+                        stacklevel=3,
+                    )
     return cache[sed_model]
 
 
@@ -152,19 +162,35 @@ def _predictor_corr(models, predictor, apply_corr, corr_params):
     return apply_corr, corr_params
 
 
+def _resolve_track_correction(corr_params):
+    """Resolve `corr_params` into a `LocalTrackCorrection` if callable/path, else None."""
+    from .calibration import LocalTrackCorrection, load_track_correction
+
+    if isinstance(corr_params, LocalTrackCorrection) or callable(corr_params):
+        return corr_params
+    if isinstance(corr_params, (str, os.PathLike)):
+        return load_track_correction(str(corr_params))
+    return None
+
+
 def _mass_corrections(mini, eep, feh, corr_params=None):
     """
-    Return the empirical (dlogt, dlogr) corrections of low-mass stars.
+    Return the empirical (dlogt, dlogr) corrections of stars.
 
-    `EEPTracks.get_corrections` documents the formula. `corr_params` is
-    (dtdm, drdm, msto_smooth, feh_scale), by default `DEFAULT_CORR_PARAMS`.
+    `corr_params` may be:
+    - a 4-tuple ``(dtdm, drdm, msto_smooth, feh_scale)`` (default `DEFAULT_CORR_PARAMS`)
+    - a `LocalTrackCorrection` (or callable ``(mini, eep, feh) -> (dlogt, dlogr)``)
+    - a path (``str`` or ``Path``) to a ``corrections_<model_set>_<sed_model>.h5`` file
     """
     if corr_params is None:
         corr_params = DEFAULT_CORR_PARAMS
+    track_corr = _resolve_track_correction(corr_params)
+    if track_corr is not None:
+        return track_corr(mini, eep, feh)
     if len(corr_params) != 4:
         raise ValueError(
-            "corr_params must be (dtdm, drdm, msto_smooth, feh_scale); "
-            f"got {corr_params}"
+            "corr_params must be (dtdm, drdm, msto_smooth, feh_scale), a "
+            f"LocalTrackCorrection, or an HDF5 path; got {corr_params}"
         )
     dtdm, drdm, msto_smooth, feh_scale = corr_params
 
@@ -722,20 +748,37 @@ class EEPTracks:
             raise ValueError("Input `labels` must be 1-D or 2-D array.")
 
         if apply_corr:
-            corrs = self.get_corrections(labels, corr_params=corr_params)
-            # logl gets +2*dlogr only (without +4*dlogt) because the correction
-            # parameters were calibrated against this effective map; see
-            # get_corrections Notes.
+            track_corr = _resolve_track_correction(corr_params)
+            include_teff = bool(getattr(track_corr, "include_teff_in_logl", False))
+            corrs = self.get_corrections(
+                labels,
+                corr_params=track_corr if track_corr is not None else corr_params,
+            )
+            logr_idx = (
+                self.predictions.index("logr")
+                if (track_corr is not None and "logr" in self.predictions)
+                else None
+            )
+            # Legacy 4-param tuple shifts logl by +2*dlogr only (effective map);
+            # LocalTrackCorrection uses full Stefan-Boltzmann +4*dlogt + 2*dlogr.
             if ndim == 1:
                 dlogt, dlogr = corrs
                 preds[self.logt_idx] += dlogt
-                preds[self.logl_idx] += 2.0 * dlogr  # L ∝ R^2 (effective)
-                preds[self.logg_idx] -= 2.0 * dlogr  # g ∝ M/R^2
+                preds[self.logl_idx] += (
+                    4.0 * dlogt if include_teff else 0.0
+                ) + 2.0 * dlogr
+                preds[self.logg_idx] -= 2.0 * dlogr
+                if logr_idx is not None:
+                    preds[logr_idx] += dlogr
             elif ndim == 2:
                 dlogt, dlogr = corrs.T
                 preds[:, self.logt_idx] += dlogt
-                preds[:, self.logl_idx] += 2.0 * dlogr
+                preds[:, self.logl_idx] += (
+                    4.0 * dlogt if include_teff else 0.0
+                ) + 2.0 * dlogr
                 preds[:, self.logg_idx] -= 2.0 * dlogr
+                if logr_idx is not None:
+                    preds[:, logr_idx] += dlogr
 
         return preds
 

@@ -1,7 +1,7 @@
 # Model Grids
 
 :::{warning}
-**Provisional hosting and calibration status.** The MIST v1.2 (`vvcrit0.4` tracks), MIST v2.5, and PARSEC v2.0 grids are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`, downloaded individually via `fetch_tracks` and `fetch_isos`); URLs and DOIs may later be aligned with Harvard Dataverse mirrors. Only MIST v1.2 with `nn_c3k.h5` has calibrated empirical corrections ({doc}`stellar_models`) and photometric offsets ({doc}`photometric_offsets`) in this release; for all other pairs, `brutus` warns and applies no corrections.
+**Provisional hosting and calibration status.** The MIST v1.2 (`vvcrit0.4` tracks), MIST v2.5, and PARSEC v2.0 grids are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`, downloaded individually via `fetch_tracks` and `fetch_isos`); URLs and DOIs may later be aligned with Harvard Dataverse mirrors. Empirical corrections ({doc}`stellar_models`) and photometric offsets ({doc}`photometric_offsets`) are calibrated for MIST v1.2 with `nn_c3k.h5`, and for PARSEC v2.0 and MIST v2.5 with `open_stitch_r2000` (`fetch_calibrations`, `fetch_offsets`); for all other pairs, `brutus` warns and applies no corrections.
 :::
 
 ## Defaults and opt-in downloads

@@ -459,18 +459,32 @@ class SpectralPredictor(FastNNPredictor):
     pregrid_av_max : float, optional
         Maximum ``A_V`` covered by the pre-gridded extinction table; higher
         values fall back to exact pixel-by-pixel reddening. Default 6.5.
+    apply_cal : bool, optional
+        Whether to apply pre-passband empirical spectral calibration
+        (`SpectralCalibration`, with exact bolometric flux conservation).
+        When ``True`` (default) and `calfile` is ``None``, looks for
+        ``cal_parsec_v2.0_<sed_model>.h5`` (or ``cal_<sed_model>.h5``) in the
+        brutus data directories and runs uncalibrated if none is present.
+        Set ``apply_cal=False`` to disable spectral calibration.
+    calfile : str, Path, `SpectralCalibration`, or sequence of them, optional
+        Explicit pre-passband spectral calibration file, registered name
+        (e.g. ``"parsec_v2.0_open_stitch_r2000"``,
+        ``"mist_v2.5_open_stitch_r2000"``), `SpectralCalibration` object, or
+        sequence aligned 1-to-1 with `modelfile`. Ignored when
+        ``apply_cal=False``. Default ``None`` (auto-lookup when
+        ``apply_cal=True``).
+    apply_zp : bool, optional
+        When a calibration is active, also apply its pure survey passband
+        zero-points ``dm_band`` directly to the returned bolometric
+        corrections (``BC -= dm_band``, shifting model magnitudes by
+        ``+dm_band``). Default ``False`` so callers applying survey offsets via
+        `brutus.data.load_offsets` do not double-count them.
 
     Raises
     ------
     ValueError
         If `law` is given without `rv_range`, or a filter transmits outside
         the emulator's wavelength grid.
-
-    Notes
-    -----
-    The spectral emulators are not empirically calibrated yet (brutus warns
-    and applies no empirical corrections). Where two emulators of a list
-    meet, the SEDs can step by their model-to-model difference.
     """
 
     def __init__(
@@ -482,8 +496,12 @@ class SpectralPredictor(FastNNPredictor):
         verbose=True,
         use_pregrid=True,
         pregrid_av_max=6.5,
+        apply_cal=True,
+        calfile=None,
+        apply_zp=False,
     ):
         from ..data.loader import Filter, find_nn_file, load_filters
+        from .calibration import SpectralCalibration
 
         if filters is None:
             filters = FILTERS
@@ -556,12 +574,77 @@ class SpectralPredictor(FastNNPredictor):
         self.use_pregrid = bool(use_pregrid)
         self.pregrid_av_max = float(pregrid_av_max)
         self._pregrid = {}
+        self.apply_cal = bool(apply_cal)
+        self.apply_zp = bool(apply_zp)
+        self.calibrations = self._resolve_calibrations(
+            calfile, SpectralCalibration, self.apply_cal
+        )
+        self.calibration = self.calibrations[0]
+        self._cal_dm = [
+            (
+                c.band_offsets(self.filters)
+                if (c is not None and self.apply_zp)
+                else None
+            )
+            for c in self.calibrations
+        ]
+
+    def _resolve_calibrations(self, calfile, cal_cls, apply_cal=True):
+        """Normalize `calfile` into a list aligned 1-to-1 with `self.emulators`."""
+        from ..data.download import _CALIBRATIONS, _find_data_file
+
+        if not apply_cal:
+            return [None] * len(self.emulators)
+
+        def _load_one(c):
+            if c is None:
+                return None
+            if isinstance(c, cal_cls):
+                return c
+            if os.path.isfile(c):
+                return cal_cls(c)
+            key = str(c)
+            if key in _CALIBRATIONS:
+                return cal_cls(
+                    _find_data_file((_CALIBRATIONS[key],), "fetch_calibrations")
+                )
+            return cal_cls(c)
+
+        if calfile is None:
+            resolved = []
+            for m in self.modelfiles:
+                try:
+                    path = _find_data_file(
+                        (f"cal_parsec_v2.0_{m.stem}.h5", f"cal_{m.stem}.h5")
+                    )
+                    resolved.append(cal_cls(path))
+                except FileNotFoundError:
+                    resolved.append(None)
+            return resolved
+        if isinstance(calfile, (str, os.PathLike, cal_cls)):
+            cal = _load_one(calfile)
+            if len(self.emulators) == 1:
+                return [cal]
+            return [
+                cal if (not cal.sed_model or m.stem == cal.sed_model) else None
+                for m in self.modelfiles
+            ]
+        cals = list(calfile)
+        if len(cals) != len(self.emulators):
+            raise ValueError(
+                f"calfile sequence length ({len(cals)}) must match number of "
+                f"emulators ({len(self.emulators)})"
+            )
+        return [_load_one(c) for c in cals]
 
     def __repr__(self):
         law_name = getattr(self.law, "__name__", type(self.law).__name__)
+        cal_str = ""
+        if self.calibration is not None:
+            cal_str = f", cal={self.calibration.model_set or True!r}"
         return (
             f"{type(self).__name__}(sed_model={self.sed_model!r}, "
-            f"nfilt={self.NFILT}, law={law_name!r})"
+            f"nfilt={self.NFILT}, law={law_name!r}{cal_str})"
         )
 
     def _get_k_act(self, k, r):
@@ -723,20 +806,25 @@ class SpectralPredictor(FastNNPredictor):
                 todo &= ~ok
         return np.squeeze(bc)
 
+    def _calibrated_spectra_act(self, k, logt, logg, feh, afe):
+        """Evaluate surface flux on active filter pixels, applying pre-passband cal if set."""
+        e = self.emulators[k]
+        cal = self.calibrations[k]
+        if cal is None:
+            return e.flux(logt, logg, feh, afe, pix_idx=self._active_idx[k])
+        f_full = e.flux(logt, logg, feh, afe)
+        f_cal = cal.apply_flux(e.wave, f_full, logt, logg, feh, afe)
+        return f_cal[:, self._active_idx[k]]
+
     def _bc(self, k, x):
         """Bolometric corrections [Nfilt, N] from emulator `k` for inputs inside its domain."""
-        e = self.emulators[k]
         teff, logg, feh, afe, av, rv = x
         bc = np.empty((self.NFILT, x.shape[1]))
         # Evaluate spectrum ONCE per distinct star, only on active filter pixels
         stars, star_idx = np.unique(x[:4].T, axis=0, return_inverse=True)
         star_idx = star_idx.ravel()
-        spectra_act = e.flux(
-            np.log10(stars[:, 0]),
-            stars[:, 1],
-            stars[:, 2],
-            stars[:, 3],
-            pix_idx=self._active_idx[k],
+        spectra_act = self._calibrated_spectra_act(
+            k, np.log10(stars[:, 0]), stars[:, 1], stars[:, 2], stars[:, 3]
         )
 
         # Group by unique (Av, Rv) pairs; use exact cached W_red when few unique pairs,
@@ -751,22 +839,123 @@ class SpectralPredictor(FastNNPredictor):
                 bc[:, in_pg] = self._bc_pregrid(
                     k, spectra_act, stars[:, 0], star_idx[in_pg], av[in_pg], rv[in_pg]
                 )
-            if np.all(in_pg):
-                return bc
-            rem = np.flatnonzero(~in_pg)
-            for r in np.unique(rv[rem]):
-                k_act = self._get_k_act(k, r)
-                c = rem[rv[rem] == r]
-                red = spectra_act[star_idx[c]] * 10.0 ** (-0.4 * np.outer(av[c], k_act))
-                counts = red @ self._W_act[k]
+            if not np.all(in_pg):
+                rem = np.flatnonzero(~in_pg)
+                for r in np.unique(rv[rem]):
+                    k_act = self._get_k_act(k, r)
+                    c = rem[rv[rem] == r]
+                    red = spectra_act[star_idx[c]] * 10.0 ** (
+                        -0.4 * np.outer(av[c], k_act)
+                    )
+                    counts = red @ self._W_act[k]
+                    norm = L0_ERG_S / (
+                        4 * np.pi * TEN_PC_CM**2 * SIGMA_SB * teff[c] ** 4
+                    )
+                    bc[:, c] = (2.5 * np.log10(counts * norm[:, None] / self.zp[k])).T
+        else:
+            for p_idx, (av_val, rv_val) in enumerate(ext_pairs):
+                c = np.flatnonzero(ext_inv == p_idx)
+                w_red = self._get_w_red(k, av_val, rv_val)
+                counts = spectra_act[star_idx[c]] @ w_red
                 norm = L0_ERG_S / (4 * np.pi * TEN_PC_CM**2 * SIGMA_SB * teff[c] ** 4)
                 bc[:, c] = (2.5 * np.log10(counts * norm[:, None] / self.zp[k])).T
-            return bc
 
-        for p_idx, (av_val, rv_val) in enumerate(ext_pairs):
-            c = np.flatnonzero(ext_inv == p_idx)
-            w_red = self._get_w_red(k, av_val, rv_val)
-            counts = spectra_act[star_idx[c]] @ w_red
-            norm = L0_ERG_S / (4 * np.pi * TEN_PC_CM**2 * SIGMA_SB * teff[c] ** 4)
-            bc[:, c] = (2.5 * np.log10(counts * norm[:, None] / self.zp[k])).T
+        dm = self._cal_dm[k]
+        if dm is not None:
+            bc = bc - dm[:, None]
         return bc
+
+    def sed_cov(
+        self,
+        logt,
+        logg,
+        feh_surf,
+        afe=0.0,
+        av=0.0,
+        rv=3.1,
+        include_band_floor=False,
+        units="mag",
+    ):
+        """
+        Project pre-passband model covariance ``Sigma_cont`` into ``self.filters``.
+
+        Works for *any* filters supported by this `SpectralPredictor`, including
+        surveys never seen during calibration (e.g. Roman, Euclid, LSST, DECam).
+
+        Parameters
+        ----------
+        logt, logg, feh_surf : float or array_like of shape (N,)
+            Stellar atmospheric parameters.
+        afe, av, rv : float or array_like of shape (N,), optional
+            ``[alpha/Fe]``, ``A_V`` [mag], and ``R_V``.
+        include_band_floor : bool, optional
+            Add per-band non-spectral variance ``sig_band**2`` for calibrated
+            bands. Default is False.
+        units : {"mag", "rel_flux"}, optional
+            Return covariance in ``mag^2`` (default) or ``(dF / F)^2``.
+
+        Returns
+        -------
+        cov : numpy.ndarray of shape (Nfilt, Nfilt) or (N, Nfilt, Nfilt)
+            Correlated photometric model covariance matrix; NaN where no
+            calibrated emulator covers the star.
+        """
+        lt, lg, fe, af, av_a, rv_a = np.broadcast_arrays(
+            np.asarray(logt, dtype=np.float64),
+            np.asarray(logg, dtype=np.float64),
+            np.asarray(feh_surf, dtype=np.float64),
+            np.asarray(afe, dtype=np.float64),
+            np.asarray(av, dtype=np.float64),
+            np.asarray(rv, dtype=np.float64),
+        )
+        scalar = lt.ndim == 0
+        lt1, lg1, fe1, af1, av1, rv1 = (a.ravel() for a in (lt, lg, fe, af, av_a, rv_a))
+        n = lt1.size
+        cov = np.full((n, self.NFILT, self.NFILT), np.nan, dtype=np.float64)
+        todo = (
+            np.isfinite(lt1)
+            & np.isfinite(lg1)
+            & np.isfinite(fe1)
+            & np.isfinite(af1)
+            & np.isfinite(av1)
+            & np.isfinite(rv1)
+            & (av1 >= 0.0)
+            & (rv1 >= self.xmin[5])
+            & (rv1 <= self.xmax[5])
+        )
+        for k, (e, cal) in enumerate(zip(self.emulators, self.calibrations)):
+            ok = todo & e.in_domain(lt1, lg1, fe1, af1)
+            if not np.any(ok):
+                continue
+            todo &= ~ok
+            if cal is None:
+                continue
+            idx = np.flatnonzero(ok)
+            f_full = e.flux(lt1[idx], lg1[idx], fe1[idx], af1[idx])
+            f_cal = cal.apply_flux(
+                e.wave, f_full, lt1[idx], lg1[idx], fe1[idx], af1[idx]
+            )
+            act = self._active_idx[k]
+            J_A = np.empty((idx.size, self.NFILT, cal.n_knots), dtype=np.float64)
+            ext_pairs, ext_inv = np.unique(
+                np.column_stack([av1[idx], rv1[idx]]), axis=0, return_inverse=True
+            )
+            ext_inv = ext_inv.ravel()
+            for p_idx, (av_val, rv_val) in enumerate(ext_pairs):
+                c = np.flatnonzero(ext_inv == p_idx)
+                w_red = self._get_w_red(k, av_val, rv_val)
+                counts = f_cal[c][:, act] @ w_red
+                J_A[c] = cal.passband_jacobian(
+                    e.wave, f_cal[c], w_red, counts, active_idx=act
+                )
+            cov[idx] = cal.project_cov(
+                J_A,
+                lt1[idx],
+                lg1[idx],
+                fe1[idx],
+                af1[idx],
+                filters=self.filters,
+                include_band_floor=include_band_floor,
+                units=units,
+            )
+        return cov[0] if scalar else cov.reshape(*lt.shape, self.NFILT, self.NFILT)

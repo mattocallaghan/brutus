@@ -304,6 +304,7 @@ class TestEmulatorSets:
         spec = SpectralPredictor(
             filters=FILTERS,
             modelfile=files[f"{grid}_r2000"],
+            apply_cal=False,
             verbose=False,
         )
         star = dict(logt=np.log10(teff), logg=logg, feh_surf=0.0, logl=0.0, afe=0.0)

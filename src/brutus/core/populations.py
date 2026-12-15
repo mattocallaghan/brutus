@@ -51,6 +51,7 @@ from .individual import (
     _calibrated_corr_params,
     _mass_corrections,
     _predictor_corr,
+    _resolve_track_correction,
 )
 from .neural_nets import FastNNPredictor, _check_predictor_filters
 
@@ -211,6 +212,9 @@ class Isochrone:
                 "corrections need"
             )
         self._corr_idxs = [self.pred_labels.index(p) for p in corr_labels]
+        self._logr_idx = (
+            self.pred_labels.index("logr") if "logr" in self.pred_labels else None
+        )
 
         # Initialize interpolator
         self._build_interpolator()
@@ -402,12 +406,19 @@ class Isochrone:
             corr_params = _calibrated_corr_params(self)
         if apply_corr and corr_params is not None:
             mini_idx, logt_idx, logl_idx, logg_idx = self._corr_idxs
+            track_corr = _resolve_track_correction(corr_params)
+            include_teff = bool(getattr(track_corr, "include_teff_in_logl", False))
             dlogt, dlogr = _mass_corrections(
-                preds[:, mini_idx], eep, feh_arr, corr_params
+                preds[:, mini_idx],
+                eep,
+                feh_arr,
+                track_corr if track_corr is not None else corr_params,
             )
             preds[:, logt_idx] += dlogt
-            preds[:, logl_idx] += 2.0 * dlogr  # L ∝ R^2
-            preds[:, logg_idx] -= 2.0 * dlogr  # g ∝ M/R^2
+            preds[:, logl_idx] += (4.0 * dlogt if include_teff else 0.0) + 2.0 * dlogr
+            preds[:, logg_idx] -= 2.0 * dlogr
+            if track_corr is not None and self._logr_idx is not None:
+                preds[:, self._logr_idx] += dlogr
 
         # Subset/reorder the interpolator output (file `pred_labels` order)
         # into the order the user requested via `self.predictions`. The

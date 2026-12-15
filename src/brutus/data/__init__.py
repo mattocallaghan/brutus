@@ -3,6 +3,7 @@ Data downloading and loading utilities for stellar models, dust maps, and offset
 """
 
 from .download import (
+    fetch_calibrations,
     fetch_dustmaps,
     fetch_filters,
     fetch_grids,
@@ -25,6 +26,7 @@ __all__ = [
     "fetch_tracks",
     "fetch_dustmaps",
     "fetch_filters",
+    "fetch_calibrations",
     "fetch_grids",
     "fetch_offsets",
     "fetch_nns",
