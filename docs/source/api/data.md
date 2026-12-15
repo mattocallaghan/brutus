@@ -126,6 +126,10 @@ from the SVO Filter Profile Service, with the CALSPEC Vega spectrum in
 ```
 
 ```{eval-rst}
+.. autofunction:: load_spherex_filters
+```
+
+```{eval-rst}
 .. autoclass:: Filter
    :exclude-members: name, mag_sys, detector, wavelength, transmission
 ```

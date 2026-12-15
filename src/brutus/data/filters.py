@@ -47,6 +47,9 @@ irac = ["IRAC_{}".format(b) for b in "1234"]
 miri = ["MIRI_{}".format(b) for b in ["F560W", "F1000W", "F1500W", "F2100W", "F2550W"]]
 hst = ["WFC3_F275W", "WFC3_F336W", "ACS_F475W", "ACS_F814W"]
 nircam = ["NIRCam_{}".format(b) for b in ["F115W", "F150W", "F300M"]]
+# Official NASA/IPAC SPHEREx 102 LVF channels (Bands 1-6, 17 channels/band, 0.75-5.0 um;
+# stored separately in ``spherex_filters_v1.h5`` and loaded via `brutus.data.load_spherex_filters`).
+spherex = [f"SPHEREx_B{b}_{c:02d}" for b in range(1, 7) for c in range(1, 18)]
 
 # Every filter whose curve brutus stores, for spectral SED predictors
 # (`brutus.data.load_filters`). The curves were downloaded from the SVO Filter
@@ -80,4 +83,5 @@ __all__ = [
     "miri",
     "hst",
     "nircam",
+    "spherex",
 ]

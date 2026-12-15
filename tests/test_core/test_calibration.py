@@ -277,6 +277,35 @@ class TestSpectralCalibration:
         assert np.all(np.linalg.eigvalsh(cov_mag) >= 0.0)
         assert np.all(np.diag(cov_mag) > 0.0)
 
+    def test_spherex_102_channels_work_with_calibrated_predictor(self, tmp_path):
+        from brutus.data.loader import SPHEREX_FILTER_FILE, load_spherex_filters
+
+        requires_data(SPHEREX_FILTER_FILE)
+        model_path = requires_data(DEFAULT_SPECTRAL_MODEL)
+        cal_path = _write_synthetic_spectral_cal(tmp_path / "cal.h5")
+
+        spx = load_spherex_filters()
+        assert len(spx) == 102
+        pred = SpectralPredictor(
+            filters=spx, modelfile=model_path, calfile=cal_path, verbose=False
+        )
+        m = pred.sed(
+            logt=np.log10(5772.0),
+            logg=4.44,
+            feh_surf=0.0,
+            logl=0.0,
+            av=0.1,
+            rv=3.1,
+            dist=10.0,
+        )
+        assert m.shape == (102,) and np.all(np.isfinite(m))
+        cov = pred.sed_cov(
+            logt=np.log10(5772.0), logg=4.44, feh_surf=0.0, av=0.1, rv=3.1, units="mag"
+        )
+        assert cov.shape == (102, 102)
+        np.testing.assert_allclose(cov, cov.T, atol=1e-14)
+        assert np.all(np.linalg.eigvalsh(cov) >= -1e-12)
+
     def test_default_calibration_loads_parsec_and_can_be_toggled_or_switched(self):
         requires_data(FILTER_FILE)
         requires_data(DEFAULT_SPECTRAL_MODEL)

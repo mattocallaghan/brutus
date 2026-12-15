@@ -33,11 +33,12 @@ _dois = {
 }
 
 # Provisional Zenodo hosting (DOI: 10.5281/zenodo.25234171; concept DOI:
-# 10.5281/zenodo.25085424) for the new filter curves, spectral emulators,
-# lightweight FastNN networks, MIST v1.2 (vvcrit0.4 tracks), MIST v2.5,
-# PARSEC v2.0 (0.10 Msun+) grids, and empirical calibrations. URLs/DOIs may
-# later be aligned with Harvard Dataverse mirrors. Each file is fetched
-# individually by Pooch so users download only what they request.
+# 10.5281/zenodo.25085424) for the new filter curves, SPHEREx LVF channels,
+# spectral emulators, lightweight FastNN networks, MIST v1.2 (vvcrit0.4
+# tracks), MIST v2.5, PARSEC v2.0 (0.10 Msun+) grids, and empirical
+# calibrations. URLs/DOIs may later be aligned with Harvard Dataverse mirrors.
+# Each file is fetched individually by Pooch so users download only what they
+# request.
 _ZENODO_RECORD = "25234171"
 _ZENODO_BASE = f"https://zenodo.org/records/{_ZENODO_RECORD}/files"
 _zenodo_urls = {
@@ -77,6 +78,7 @@ _zenodo_urls = {
         "PARSEC_2.0_iso_rot0.90.h5",
         "PARSEC_2.0_iso_rot0.95.h5",
         "PARSEC_2.0_iso_rot0.99.h5",
+        "spherex_filters_v1.h5",
         "cal_mist_v2.5_open_stitch_r2000.h5",
         "corrections_mist_v2.5_open_stitch_r2000.h5",
         "corrections_mist_v2.5_open_stitch_r2000.txt",
@@ -107,6 +109,7 @@ strato = pooch.create(
         "nn_c3k.h5": "bc86d4bf55b2173b97435d24337579a2f337e80ed050c73f1e31abcd04163259",
         # Filter curves and CALSPEC Vega spectrum
         "filters_v1.h5": "9e823d23d152c4b6c4e527020ff1a92f2e6dffe9b67f4d577fe58a228d52876a",
+        "spherex_filters_v1.h5": "d73bf4fa1025080fd22007bc699d940c37214ac6385b50aa74170d4a9cdc3f52",
         # Empirical spectral, track, and photometric-offset calibrations (ab_vega_smooth)
         "cal_mist_v2.5_open_stitch_r2000.h5": "e5553babf98c510bfd0f17e4db3f71104c6ebbac301da750e3da3a99e9c1debd",
         "corrections_mist_v2.5_open_stitch_r2000.h5": "54e00d7a92a71b25a6b8ec9253f2ae4fa9976aad14b59be1dccefd4eb24eb01a",
@@ -241,7 +244,10 @@ _NNS = {
     "open_stitch_r2000": "open_stitch_r2000.h5",
     "c3k_v1.3_r2000": "c3k_v1.3_r2000.h5",
 }
-_FILTERS = {"v1": "filters_v1.h5"}
+_FILTERS = {
+    "v1": "filters_v1.h5",
+    "spherex_v1": "spherex_filters_v1.h5",
+}
 _CALIBRATIONS = {
     "parsec_v2.0_open_stitch_r2000": "cal_parsec_v2.0_open_stitch_r2000.h5",
     "mist_v2.5_open_stitch_r2000": "cal_mist_v2.5_open_stitch_r2000.h5",
@@ -638,6 +644,8 @@ def fetch_filters(version="v1", *, target_dir="."):
         The desired file version. Available options:
 
         - 'v1' (default) : ``filters_v1.h5`` (88 survey passbands and Vega)
+        - 'spherex_v1' : ``spherex_filters_v1.h5`` (102 NASA/IPAC SPHEREx LVF
+          channels)
 
     target_dir : str, optional
         Keyword-only. The directory that gets a link to the downloaded file,

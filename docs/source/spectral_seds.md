@@ -1,7 +1,7 @@
 # Spectral SEDs and FastNN BC Models
 
 :::{warning}
-**Provisional hosting and calibration status.** The open R = 2000 spectral emulators, lightweight `FastNN` models (`nn_*.h5`), `filters_v1.h5`, and empirical calibrations for `open_stitch_r2000` (with PARSEC v2.0 and MIST v2.5) are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`, downloaded individually via `fetch_nns`, `fetch_filters`, `fetch_calibrations`, and `fetch_offsets`); URLs and DOIs may later be aligned with Harvard Dataverse mirrors. `c3k_v1.3` remains local-only pending redistribution confirmation. Uncalibrated pairs warn and apply no empirical track corrections.
+**Provisional hosting and calibration status.** The open R = 2000 spectral emulators, lightweight `FastNN` models (`nn_*.h5`), filter files (`filters_v1.h5`, `spherex_filters_v1.h5`), and empirical calibrations for `open_stitch_r2000` (with PARSEC v2.0 and MIST v2.5) are hosted provisionally on Zenodo (`10.5281/zenodo.25234171`, downloaded individually via `fetch_nns`, `fetch_filters`, `fetch_calibrations`, and `fetch_offsets`); URLs and DOIs may later be aligned with Harvard Dataverse mirrors. `c3k_v1.3` remains local-only pending redistribution confirmation. Uncalibrated pairs warn and apply no empirical track corrections.
 :::
 
 {class}`~brutus.core.neural_nets.FastNNPredictor` predicts bolometric corrections with one lightweight 3-layer sigmoid network per filter, so its passbands, zero points, and extinction law are fixed at training time. {class}`~brutus.core.spectral.SpectralPredictor` emulates the R = 2000 stellar surface spectrum, reddens it with any extinction law, and integrates it through any filter transmission curve. Both share the `FastNNPredictor` interface and plug into `StarEvolTrack`, `StellarPop`, and `GridGenerator`:
@@ -65,7 +65,7 @@ Each atmosphere grid is shipped in two matched forms: a full R = 2000 `SpectralP
 
 ## Filters, zero points, and extinction
 
-`brutus.data.filters.ALL_FILTERS` (88 filters) holds `FILTERS` plus `galex`, `gaia_dr3`, `lsst`, `euclid`, `roman`, `irac`, `miri`, `hst`, and `nircam`. Their transmission curves (from the SVO Filter Profile Service) and the CALSPEC Vega spectrum (`alpha_lyr_stis_011`) live in `filters_v1.h5` ({func}`~brutus.data.load_filters`, {func}`~brutus.data.load_vega`). Custom filters can be passed as {class}`~brutus.data.Filter` objects.
+`brutus.data.filters.ALL_FILTERS` (88 filters) holds `FILTERS` plus `galex`, `gaia_dr3`, `lsst`, `euclid`, `roman`, `irac`, `miri`, `hst`, and `nircam`. Their transmission curves (from the SVO Filter Profile Service) and the CALSPEC Vega spectrum (`alpha_lyr_stis_011`) live in `filters_v1.h5` ({func}`~brutus.data.load_filters`, {func}`~brutus.data.load_vega`). The 102 NASA/IPAC SPHEREx LVF channels (`brutus.data.filters.spherex`, 0.75 to 5.0 µm) live in `spherex_filters_v1.h5` ({func}`~brutus.data.load_spherex_filters`). Custom filters can be passed as {class}`~brutus.data.Filter` objects.
 
 The bolometric correction is
 

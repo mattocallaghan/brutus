@@ -18,6 +18,7 @@ from .loader import (
     load_filters,
     load_models,
     load_offsets,
+    load_spherex_filters,
     load_vega,
 )
 
@@ -35,5 +36,6 @@ __all__ = [
     "load_offsets",
     "Filter",
     "load_filters",
+    "load_spherex_filters",
     "load_vega",
 ]

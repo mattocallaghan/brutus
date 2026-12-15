@@ -10,7 +10,7 @@ import h5py
 import numpy as np
 
 from .download import _find_data_file
-from .filters import ALL_FILTERS, FILTERS
+from .filters import ALL_FILTERS, FILTERS, spherex
 
 __all__ = [
     "find_nn_file",
@@ -18,10 +18,12 @@ __all__ = [
     "load_offsets",
     "Filter",
     "load_filters",
+    "load_spherex_filters",
     "load_vega",
 ]
 
 FILTER_FILE = "filters_v1.h5"
+SPHEREX_FILTER_FILE = "spherex_filters_v1.h5"
 
 
 def find_nn_file(possible_names=("nn_c3k.h5", "nnMIST_BC.h5")):
@@ -495,6 +497,62 @@ def load_filters(filters=None):
                 f["filters"][name]["transmission"][:],
             )
             for name in filters
+        ]
+
+
+def load_spherex_filters(channels=None, response="middle_pixel", filepath=None):
+    """
+    Load official NASA/IPAC SPHEREx LVF transmission curves (102 channels, 0.75-5.0 um).
+
+    The curves come from NASA/IPAC ``SPHERExSpectralFiles_202607.tar`` (SubChannel17,
+    Bands 1-6) packed into ``spherex_filters_v1.h5``, returning `Filter` objects
+    (AB system, photon-counting H2RG detectors) ready to pass directly to
+    ``SpectralPredictor(filters=load_spherex_filters(), ...)``.
+
+    Parameters
+    ----------
+    channels : list of str, optional
+        Subset of SPHEREx channel names from `brutus.data.filters.spherex`
+        (e.g. ``["SPHEREx_B1_01", ..., "SPHEREx_B6_17"]``). Default loads all 102.
+    response : {"middle_pixel", "mean_all_pixel"}, optional
+        ``"middle_pixel"`` (default, point-source response at channel center) or
+        ``"mean_all_pixel"`` (channel-averaged response across all pixels).
+    filepath : str or Path, optional
+        Explicit path to ``spherex_filters_v1.h5``. If None, looked up in the
+        brutus data directories.
+
+    Returns
+    -------
+    curves : list of Filter
+        The SPHEREx `Filter` curves, in the order of `channels`.
+    """
+    if response not in ("middle_pixel", "mean_all_pixel"):
+        raise ValueError(
+            f"response must be 'middle_pixel' or 'mean_all_pixel'; got {response!r}"
+        )
+    if channels is None:
+        channels = spherex
+    unknown = [c for c in channels if c not in spherex]
+    if unknown:
+        raise ValueError(
+            f"{unknown} are not SPHEREx channels (brutus.data.filters.spherex)"
+        )
+    path = (
+        filepath
+        if filepath is not None
+        else _find_data_file((SPHEREX_FILTER_FILE,), "fetch_filters")
+    )
+    with h5py.File(path, "r") as f:
+        grp = f[response]
+        return [
+            Filter(
+                name,
+                str(grp[name].attrs["mag_sys"]),
+                str(grp[name].attrs["detector"]),
+                grp[name]["wavelength"][:],
+                grp[name]["transmission"][:],
+            )
+            for name in channels
         ]
 
 

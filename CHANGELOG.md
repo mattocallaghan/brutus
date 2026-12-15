@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PARSEC v2.0 (`rot0.00`..`rot0.99`). `generate_isochrone_population_grid`
   and `isochrone_population_loglike` accept an optional `afe=0.0` parameter
   for fitting alpha-enhanced clusters. (MOC)
+- **Official SPHEREx 102-channel LVF filters.** `brutus.data.filters.spherex`
+  and `brutus.data.load_spherex_filters` load the 102 NASA/IPAC SPHEREx
+  linear-variable-filter transmission curves (0.75 to 5.0 um) from
+  `spherex_filters_v1.h5` (`fetch_filters("spherex_v1")`) for direct use with
+  `SpectralPredictor`. (MOC)
 - **Pure-NumPy pre-passband spectral and local track calibrations.**
   `brutus.core.SpectralCalibration` applies a bolometrically conserved cubic
   B-spline continuum correction and projects a factorized model covariance

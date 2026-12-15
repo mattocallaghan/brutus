@@ -144,6 +144,7 @@ def test_hosted_filters_and_models_have_urls_and_sha256_hashes():
 
     for fname in (
         "filters_v1.h5",
+        "spherex_filters_v1.h5",
         "nn_bosz2024.h5",
         "bosz2024_r2000.h5",
         "PARSEC_2.0_EEPtrk_rot0.00.h5",
