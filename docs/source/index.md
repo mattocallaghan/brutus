@@ -137,6 +137,7 @@ tutorials/index
 :hidden:
 
 understanding_results
+spectral_seds
 faq
 ```
 

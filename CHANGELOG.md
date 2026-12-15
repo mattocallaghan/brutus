@@ -20,6 +20,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `corrections_<model_set>_<sed_model>.txt`. MIST with `nn_c3k` keeps its
   default corrections, and other pairs without a calibration file get none and
   a warning. The `EEPTracks` cache stores `model_set` (cache version 4). (MOC)
+- **Spectral SED emulators and lightweight `FastNN` BC models.**
+  `brutus.core.spectral.SpectralPredictor` integrates an emulated R = 2000
+  stellar surface spectrum (Planck blackbody baseline + physics features, with
+  fast `(A_V, 1/R_V)` pre-gridded passband integration) through any stored
+  filter (`brutus.data.filters.ALL_FILTERS`, 88 bands in `filters_v1.h5` with
+  CALSPEC Vega) or custom `Filter` and any extinction law (default Gordon et
+  al. 2023 `g23`), returning NaN outside the training lattice. Matched
+  R = 2000 emulators and lightweight `FastNN` networks (`nn_<grid>.h5`,
+  H = 24, `g23`) are registered in `fetch_nns` across BOSZ 2024, MARCS/ATLAS9
+  BOSZ splits, CK03, PHOENIX NewEra V3, TLUSTY O/B, `open_stitch` (default for
+  `SpectralPredictor`), and C3K v1.3, with named loading in `FastNN`. (MOC)
 
 ### Changed
 

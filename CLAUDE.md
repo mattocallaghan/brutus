@@ -6,7 +6,7 @@ This file is the canonical repository instruction set shared across Claude Code 
 
 ## Layout
 
-- `src/brutus/`: the package. `core/` holds the stellar models (`EEPTracks`, `StarGrid`, `Isochrone`, `StellarPop`) and SED generation, `analysis/` the fitting (`BruteForce`, cluster and line-of-sight fitting, photometric offsets), `priors/` the IMF, Galactic and extinction priors, `dust/` the 3D dust maps, `data/` downloading (Pooch, Harvard Dataverse) and loading, `plotting/` the figures, and `utils/` math, photometry and sampling.
+- `src/brutus/`: the package. `core/` holds the stellar models (`EEPTracks`, `StarGrid`, `Isochrone`, `StellarPop`) and SED generation (the neural-network `FastNNPredictor` and the spectral `SpectralPredictor`), `analysis/` the fitting (`BruteForce`, cluster and line-of-sight fitting, photometric offsets), `priors/` the IMF, Galactic and extinction priors, `dust/` the 3D dust maps, `data/` downloading (Pooch, Harvard Dataverse, Zenodo) and loading, `plotting/` the figures, and `utils/` math, photometry and sampling.
 - `tests/`: the test suite, one directory per subpackage.
 - `tutorials/`: Jupyter notebooks numbered 00 to 11. They need downloaded model data. The docs build copies them into `docs/source/tutorials/`.
 - `docs/source/`: the documentation site (Sphinx with the Furo theme, Markdown pages through MyST). `_static/brutus.css` holds the brutus style; the theme colours are in `conf.py`. Read the Docs builds it at https://brutus.readthedocs.io, the address that `README.md` and `pyproject.toml` give; the docs workflow also deploys it to GitHub Pages from `main`.
@@ -116,6 +116,7 @@ This file is the canonical repository instruction set shared across Claude Code 
 - Bayestar queries apply the map's reliability mask by default, returning `NaN` outside each sightline's reliable distance range, in non-converged pixels, and across an entire sightline when its distance bounds are `NaN`. `Bayestar(apply_reliability_mask=False)` returns raw unmasked values.
 - `EEPTracks` caches are versioned (`*_cachev4.pkl`), and caches from other versions are ignored.
 - The empirical corrections (`apply_corr=True`) come from the calibration of each pair of stellar models (the file attribute `model_set`) and SED model (the predictor's `sed_model`, the name of its model file), read from `corrections_<model_set>_<sed_model>.txt`. MIST with `nn_c3k` has built-in defaults; any other pair without a calibration file warns and gets no corrections.
+- Data files that are not hosted yet (`_NOT_HOSTED` in `data/download.py`) are found only in a local data directory, and their `fetch_*` options raise `NotImplementedError`. Tests that compare a stored file with its original source run only with `BRUTUS_CHECK_SOURCES=1`.
 - Numba checks a cached kernel against its own file only, so `brutus/_numba_cache.py` installs cache locators whose stamp also covers every file of the package. `brutus/__init__.py` imports it first, before any kernel is decorated.
 - `quantile` uses the midpoint-CDF convention for weighted and unweighted samples rather than `np.percentile`'s linear interpolation.
 - `StarGrid.get_seds` and `get_predictions` raise `ValueError` when a multi-valued grid axis is omitted, or when a label is non-finite or outside its axis range. A single-valued axis may be omitted.

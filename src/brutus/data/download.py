@@ -1,5 +1,5 @@
 """
-Harvard Dataverse download utilities managed by Pooch.
+Harvard Dataverse and Zenodo download utilities managed by Pooch.
 """
 
 import pathlib
@@ -11,6 +11,7 @@ __all__ = [
     "fetch_grids",
     "fetch_offsets",
     "fetch_nns",
+    "fetch_filters",
 ]
 
 import pooch
@@ -30,6 +31,34 @@ _dois = {
     "nn_c3k.h5": "10.7910/DVN/MSCY2O/XHU1VJ",
 }
 
+# Provisional Zenodo hosting (DOI: 10.5281/zenodo.25234171; concept DOI:
+# 10.5281/zenodo.25085424) for the filter curves, spectral emulators, and
+# lightweight FastNN networks. URLs/DOIs may later be aligned with Harvard
+# Dataverse mirrors. Each file is fetched individually by Pooch so users
+# download only what they request.
+_ZENODO_RECORD = "25234171"
+_ZENODO_BASE = f"https://zenodo.org/records/{_ZENODO_RECORD}/files"
+_zenodo_urls = {
+    f: f"{_ZENODO_BASE}/{f}?download=1"
+    for f in (
+        "filters_v1.h5",
+        "nn_bosz2024.h5",
+        "nn_marcs_bosz.h5",
+        "nn_atlas9_bosz.h5",
+        "nn_atlas9_ck03.h5",
+        "nn_phoenix_newera.h5",
+        "nn_tlusty_ob.h5",
+        "nn_open_stitch.h5",
+        "bosz2024_r2000.h5",
+        "marcs_bosz_r2000.h5",
+        "atlas9_bosz_r2000.h5",
+        "atlas9_ck03_r2000.h5",
+        "phoenix_newera_r2000.h5",
+        "tlusty_ob_r2000.h5",
+        "open_stitch_r2000.h5",
+    )
+}
+
 # Create a Pooch data manager for robust file downloading and caching
 strato = pooch.create(
     path=pooch.os_cache("astro-brutus"),  # Cache directory for downloaded files
@@ -47,17 +76,41 @@ strato = pooch.create(
         "offsets_mist_v8.txt": "35425281b5d828431ca5ef93262cb7c6f406814b649d7e7ca4866b8203408e5f",
         "offsets_bs_v9.txt": "b5449c08eb7b894b6d9aa1449a351851ca800ef4ed461c987434a0c250cba386",
         "nn_c3k.h5": "bc86d4bf55b2173b97435d24337579a2f337e80ed050c73f1e31abcd04163259",
+        # Filter curves and CALSPEC Vega spectrum
+        "filters_v1.h5": "9e823d23d152c4b6c4e527020ff1a92f2e6dffe9b67f4d577fe58a228d52876a",
+        # Lightweight FastNN bolometric-correction networks (H=24, g23)
+        "nn_bosz2024.h5": "632d8ee6f32298b64353f27c240aaee483f04431ffba317abc3ab1b277ef9e85",
+        "nn_marcs_bosz.h5": "81640cfb397957af88b962f81b34e0c1d2ee5fcbc5777e88a1efcf98265c9629",
+        "nn_atlas9_bosz.h5": "89941df6bfd9ba5d7d827a819aaa2a03911ee4d5c0626229bde1262e7347cea1",
+        "nn_atlas9_ck03.h5": "67ae1bfaa3f85d8ee1b665314f4789495c089efb1ad516ade56863395a60f668",
+        "nn_phoenix_newera.h5": "217f1e5ea0690b15ba7ba1b13f2cc9728ada0df0c63d9438d7dc7d1c585953b0",
+        "nn_tlusty_ob.h5": "0164b95eeafd75536a2bac640ac0c91afd2e830ec2f36af62c96038671b0ddf9",
+        "nn_open_stitch.h5": "3e0a1129986cdb86c5d3d226fd75c44c3202a00ce753a6a1dfcd820762b0471c",
+        "nn_c3k_v1.3.h5": "1aeeb4532958f9f4c11223901f60d29dce83cdf91acb839a960405785d9edc5a",
+        # Full R=2000 spectral SED emulators
+        "bosz2024_r2000.h5": "e89507842db7d5ca8b395240b8989cc46a84e5e5e1c1f29135ac5eb0f2d108c9",
+        "marcs_bosz_r2000.h5": "694519a43e4c3e51583aa21846e6aab72f35baad4a5d3f4cd8f9318257bbdeb8",
+        "atlas9_bosz_r2000.h5": "c5d0ed863686f5117623bb809cd1af43d880162488a158fd3aa80f68e61261be",
+        "atlas9_ck03_r2000.h5": "1e2aee7d0b29d68220fee21c3ecd4c20b1c8097c5bbd2fdcf8edad98389ef783",
+        "phoenix_newera_r2000.h5": "99f290cf82f87e6127a9fc161ef5d9c1307a6c4b67494082cc1a533353311d7d",
+        "tlusty_ob_r2000.h5": "94a3a8cf72d8518d3e4332f8b8e0b97e612ba79615abcace716eee6d4b301608",
+        "open_stitch_r2000.h5": "b9e63c36bd4f7af8afb87aa15889fe535649c272ec47f68c94618f380c689543",
+        "c3k_v1.3_r2000.h5": "ed4c01ca9f781e5ac852f7d996dd2dbc45888d3d16ca93ac60f03ec12f14e416",
     },
     env="ASTRO_BRUTUS_DATA_DIR",  # Environment variable to override cache path
     retry_if_failed=3,  # Retry downloads up to 3 times if they fail
 )
 
-# Customize the URLs for each file using their DOIs, since Pooch cannot build them automatically
+# Customize the URLs for each file using their DOIs (Dataverse) and Zenodo URLs
 strato.urls = {
-    k: f"{strato.base_url}:persistentId?persistentId=doi:{v}" for k, v in _dois.items()
+    **{
+        k: f"{strato.base_url}:persistentId?persistentId=doi:{v}"
+        for k, v in _dois.items()
+    },
+    **_zenodo_urls,
 }
 
-# File names of the options of each fetch_* function
+# File names of the options of each fetch_* function.
 _ISOS = {
     "MIST_1.2_vvcrit0.0": "MIST_1.2_iso_vvcrit0.0.h5",
     "MIST_1.2_vvcrit0.4": "MIST_1.2_iso_vvcrit0.4.h5",
@@ -74,7 +127,31 @@ _OFFSETS = {
     "mist_v8": "offsets_mist_v8.txt",
     "bayestar_v5": "offsets_bs_v9.txt",
 }
-_NNS = {"c3k": "nn_c3k.h5"}
+_NNS = {
+    "c3k": "nn_c3k.h5",
+    "bosz2024": "nn_bosz2024.h5",
+    "marcs_bosz": "nn_marcs_bosz.h5",
+    "atlas9_bosz": "nn_atlas9_bosz.h5",
+    "atlas9_ck03": "nn_atlas9_ck03.h5",
+    "phoenix_newera": "nn_phoenix_newera.h5",
+    "tlusty_ob": "nn_tlusty_ob.h5",
+    "open_stitch": "nn_open_stitch.h5",
+    "c3k_v1.3": "nn_c3k_v1.3.h5",
+    "bosz2024_r2000": "bosz2024_r2000.h5",
+    "marcs_bosz_r2000": "marcs_bosz_r2000.h5",
+    "atlas9_bosz_r2000": "atlas9_bosz_r2000.h5",
+    "atlas9_ck03_r2000": "atlas9_ck03_r2000.h5",
+    "phoenix_newera_r2000": "phoenix_newera_r2000.h5",
+    "tlusty_ob_r2000": "tlusty_ob_r2000.h5",
+    "open_stitch_r2000": "open_stitch_r2000.h5",
+    "c3k_v1.3_r2000": "c3k_v1.3_r2000.h5",
+}
+_FILTERS = {"v1": "filters_v1.h5"}
+
+# Files without a download URL yet raise NotImplementedError in fetch_* until
+# added to _dois or _zenodo_urls above; until then they are found locally in
+# strato.abspath or data/DATAFILES (see _find_data_file).
+_NOT_HOSTED = set(strato.registry) - set(strato.urls)
 
 
 def _find_data_file(possible_names, fetcher=None):
@@ -131,6 +208,11 @@ def _fetch(name, symlink_dir):
     import os
     import shutil
 
+    if name in _NOT_HOSTED:
+        raise NotImplementedError(
+            f"{name} is not hosted yet; place it in the brutus data directory "
+            f"({strato.abspath}, set by ASTRO_BRUTUS_DATA_DIR) or in data/DATAFILES."
+        )
     # Skip SHA256 verification only when BRUTUS_SKIP_HASH_CHECK=1 is set
     # explicitly, because keying off a generic CI variable would disable
     # integrity checks for downstream packages running in CI.
@@ -382,7 +464,15 @@ def fetch_nns(model="c3k", *, target_dir="."):
     model : str, optional
         The desired neural network model file. Available options:
 
-        - 'c3k' (default) : Network trained on C3K spectral models
+        - 'c3k' (default) : Original `FastNNPredictor` trained on C3K models
+        - 'bosz2024', 'marcs_bosz', 'atlas9_bosz', 'atlas9_ck03',
+          'phoenix_newera', 'tlusty_ob', 'open_stitch', 'c3k_v1.3' :
+          Lightweight single-passband `FastNNPredictor` bolometric-correction
+          networks (Gordon+2023 extinction)
+        - 'bosz2024_r2000', 'marcs_bosz_r2000', 'atlas9_bosz_r2000',
+          'atlas9_ck03_r2000', 'phoenix_newera_r2000', 'tlusty_ob_r2000',
+          'open_stitch_r2000', 'c3k_v1.3_r2000' : Full R = 2000 spectral
+          emulators for `brutus.core.spectral.SpectralPredictor`
 
     target_dir : str, optional
         Keyword-only. The directory that gets a link to the downloaded file,
@@ -407,3 +497,40 @@ def fetch_nns(model="c3k", *, target_dir="."):
     >>> print(f"Downloaded neural network to: {nn_path}")
     """
     return _fetch(_file_name(_NNS, "model", model), target_dir)
+
+
+def fetch_filters(version="v1", *, target_dir="."):
+    """
+    Download the filter curves and Vega spectrum used by spectral SED
+    predictors to the target directory.
+
+    The file holds the curve of every filter in
+    `brutus.data.filters.ALL_FILTERS` and the CALSPEC Vega spectrum, read by
+    `brutus.data.load_filters` and `brutus.data.load_vega`.
+
+    Parameters
+    ----------
+    version : str, optional
+        The desired file version. Available options:
+
+        - 'v1' (default) : ``filters_v1.h5`` (88 survey passbands and Vega)
+
+    target_dir : str, optional
+        Keyword-only. The directory that gets a link to the downloaded file,
+        or a copy where the file system has no links. The file itself is
+        stored in the brutus download directory (the Pooch cache, or
+        ``$ASTRO_BRUTUS_DATA_DIR`` when set). Default is ".".
+
+    Returns
+    -------
+    file_path : pathlib.Path
+        Path to the downloaded filter file.
+
+    Raises
+    ------
+    ValueError
+        If the option is not one of those listed.
+    NotImplementedError
+        While the file is not hosted.
+    """
+    return _fetch(_file_name(_FILTERS, "version", version), target_dir)

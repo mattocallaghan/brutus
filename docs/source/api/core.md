@@ -127,6 +127,22 @@ seds, params1, params2 = pop.get_seds(
    :show-inheritance:
 ```
 
+## Spectral SEDs (in development)
+
+Photometry from a stellar spectrum emulator, for any filter and extinction
+law (see {doc}`/spectral_seds`). Pass a `SpectralPredictor` to
+`StarEvolTrack`, `StellarPop` or `GridGenerator` with `predictor=`.
+
+```{eval-rst}
+.. autoclass:: brutus.core.spectral.SpectralPredictor
+   :members: nneval
+   :show-inheritance:
+```
+
+```{eval-rst}
+.. autofunction:: brutus.core.spectral.g23
+```
+
 ## Grid Generation
 
 ```{eval-rst}

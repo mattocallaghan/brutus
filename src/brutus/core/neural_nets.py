@@ -31,6 +31,7 @@ file, and `brutus.data.find_nn_file` finds it.
 
 import os
 import sys
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -122,16 +123,33 @@ class FastNN:
             filters = np.array(FILTERS)
         if nnfile is None:
             nnfile = find_nn_file()
+        elif not os.path.isfile(nnfile):
+            from ..data.download import _NNS
+
+            key = str(nnfile)
+            if key.endswith("_r2000") or key.endswith("_r2000.h5"):
+                raise ValueError(
+                    f"{nnfile!r} is a spectral emulator for SpectralPredictor, "
+                    "not a FastNN bolometric-correction network."
+                )
+            nnfile = find_nn_file(possible_names=(_NNS.get(key, key),))
+        self.nnfile = Path(nnfile)
         # nnMIST_BC.h5 is the earlier name of the nn_c3k.h5 network.
-        name = os.path.splitext(os.path.basename(nnfile))[0]
+        name = self.nnfile.stem
         self.sed_model = "nn_c3k" if name == "nnMIST_BC" else name
 
         # Read in NN data.
         if verbose:
-            sys.stderr.write("Initializing FastNN predictor...")
+            sys.stderr.write(f"Initializing FastNN predictor ({self.sed_model})...")
         self._load_NN(filters, nnfile)
         if verbose:
             sys.stderr.write("done!\n")
+
+    def __repr__(self):
+        return (
+            f"{type(self).__name__}(sed_model={self.sed_model!r}, "
+            f"nfilt={self.NFILT})"
+        )
 
     def _load_NN(self, filters, nnfile):
         """
